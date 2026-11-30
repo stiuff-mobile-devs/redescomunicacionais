@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:nearby_connections/nearby_connections.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -60,19 +61,52 @@ class NearbyService extends GetxService {
     super.onClose();
   }
 
+  static const MethodChannel _permissionsChannel =
+      MethodChannel('br.uff.redescomunicacionais/permissions');
+
   Future<bool> requestPermissions() async {
     Map<Permission, PermissionStatus> statuses = await [
       Permission.bluetooth,
       Permission.bluetoothAdvertise,
       Permission.bluetoothConnect,
       Permission.bluetoothScan,
-      Permission.location,
+      Permission.locationWhenInUse,
       Permission.nearbyWifiDevices,
     ].request();
 
     bool allGranted = statuses.values.every((status) => status.isGranted);
-    if (!allGranted) debugPrint('NearbyService: Permissões NEGADAS. Rádio desligado.');
-    return allGranted;
+    if (!allGranted) {
+      debugPrint('NearbyService: Permissões NEGADAS. Rádio desligado.');
+      return false;
+    }
+
+    // No Android 16+ com targetSdk 37, Nearby Connections exige ACCESS_LOCAL_NETWORK em runtime.
+    try {
+      final bool localNetworkGranted =
+          await _permissionsChannel.invokeMethod<bool>('requestLocalNetwork') ??
+              false;
+      if (!localNetworkGranted) {
+        debugPrint(
+          'NearbyService: Permissão ACCESS_LOCAL_NETWORK negada. Rádio desligado.',
+        );
+        return false;
+      }
+    } catch (e) {
+      debugPrint('NearbyService: Erro ao pedir ACCESS_LOCAL_NETWORK: $e');
+    }
+
+    // No Android 11+, ACCESS_BACKGROUND_LOCATION só pode ser pedido em uma
+    // segunda etapa, após a permissão em primeiro plano ser concedida.
+    if (!await Permission.locationAlways.isGranted) {
+      final bgStatus = await Permission.locationAlways.request();
+      if (!bgStatus.isGranted) {
+        debugPrint(
+          'NearbyService: Localização em segundo plano não concedida (continuando apenas em primeiro plano).',
+        );
+      }
+    }
+
+    return true;
   }
 
   Future<void> startEpidemicMesh(String userName) async {

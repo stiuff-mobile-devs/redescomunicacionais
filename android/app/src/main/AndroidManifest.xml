@@ -4,12 +4,14 @@
    <!-- Permissões de localização (Obrigatório para o rádio funcionar) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     
     <!-- Permissão para MSAL -->
     <uses-permission android:name="android.permission.INTERNET" />
     
     <!-- Permissões de Wi-Fi (Para a transferência dos Arquivos Pesados) -->
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
 

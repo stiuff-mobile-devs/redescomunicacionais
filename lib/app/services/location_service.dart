@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:redescomunicacionais/app/modules/user/controller/user_controller.dart';
 import 'package:redescomunicacionais/app/modules/user/data/model/user_model.dart';
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
@@ -68,6 +69,14 @@ class LocationService extends GetxService {
           permission == LocationPermission.deniedForever) {
         city.value = LocaleKeys.locationNotProvided.tr;
         return;
+      }
+
+      // No Android 11+, ACCESS_BACKGROUND_LOCATION só pode ser pedido em uma
+      // segunda etapa, após a permissão em primeiro plano ser concedida.
+      if (Platform.isAndroid && permission == LocationPermission.whileInUse) {
+        if (!await Permission.locationAlways.isGranted) {
+          await Permission.locationAlways.request();
+        }
       }
 
       // Obtém a posição atual com timeout
