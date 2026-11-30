@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:redescomunicacionais/app/modules/dashboard/controller/home_controller.dart';
 import 'package:redescomunicacionais/app/modules/login/controller/login_controller.dart';
-import 'package:redescomunicacionais/app/modules/mesh/transport/ui/console_intro.dart';
+import 'package:redescomunicacionais/app/modules/dtn/transport/ui/console_intro.dart';
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/user/userRoles.dart';
 import 'package:redescomunicacionais/app/routes/app_routes.dart';
@@ -181,21 +181,22 @@ class MenuPage extends GetView<HomeController> {
               },
             ),
 
-            // CONSOLE MESH (ferramenta de testes; explica antes de abrir)
+            // CONSOLE DA DTN (troca entre aparelhos; ferramenta de testes;
+            // explica antes de abrir)
             ListTile(
               leading: Icon(
                 Icons.hub_outlined,
                 color: theme.colorScheme.onSurface,
               ),
               title: Text(
-                LocaleKeys.meshConsoleMenu.tr,
+                LocaleKeys.dtnConsoleMenu.tr,
                 style: TextStyle(
                   color: theme.colorScheme.onSurface,
                 ),
               ),
               onTap: () {
                 Get.back();
-                MeshConsoleIntro.open();
+                DtnConsoleIntro.open();
               },
             ),
 
@@ -407,8 +408,8 @@ class MenuPage extends GetView<HomeController> {
                 ),
                 _buildHorizontalMenuTile(
                   icon: Icons.hub_outlined,
-                  title: LocaleKeys.meshConsoleMenu.tr,
-                  onTap: MeshConsoleIntro.open,
+                  title: LocaleKeys.dtnConsoleMenu.tr,
+                  onTap: DtnConsoleIntro.open,
                 ),
                 _buildHorizontalMenuTile(
                   icon: controller.isAnonymousUser

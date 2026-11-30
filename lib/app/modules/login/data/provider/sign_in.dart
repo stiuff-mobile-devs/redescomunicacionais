@@ -118,7 +118,9 @@ class SignInService {
     throw Exception("Erro ao fazer login com Microsoft");
   }
 
-  Future<void> trySignInMicrosoft() async {
+  // Login silencioso pela sessão salva do Firebase Auth. Vale para qualquer
+  // provedor (Google, Microsoft, Apple): só baixa/confere o usuário.
+  Future<void> trySignInFromSession() async {
     final User? user = FirebaseAuth.instance.currentUser;
 
     if (user != null) {

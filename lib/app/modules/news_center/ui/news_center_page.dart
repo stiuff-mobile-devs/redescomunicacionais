@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/signing_key_service.dart';
 import 'package:redescomunicacionais/app/modules/news_center/controller/news_center_controller.dart';
 import 'package:redescomunicacionais/app/routes/app_routes.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/color_pallete.dart';
@@ -46,6 +47,14 @@ class NewsCenterPage extends GetView<NewsCenterController> {
                     children: [
                       _buildHero(context),
                       const SizedBox(height: 12),
+                      // Aviso de assinatura (só editor/admin sem assinatura
+                      // ativa neste aparelho)
+                      Obx(() => controller.showSignatureNotice
+                          ? Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: _SignatureNotice(controller: controller),
+                            )
+                          : const SizedBox.shrink()),
                       GridView.count(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -76,6 +85,21 @@ class NewsCenterPage extends GetView<NewsCenterController> {
                               LocaleKeys.viewDeletedSubtitle.tr),
                         ],
                       ),
+                      // Atalho para a lista de aparelhos com assinatura
+                      Obx(() => controller.showDevicesLink
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 14),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton.icon(
+                                  onPressed: controller.openSigningDevices,
+                                  icon: const Icon(Icons.devices_rounded),
+                                  label: Text(
+                                      LocaleKeys.signingDevicesTitle.tr),
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink()),
                     ],
                   ),
                 ),
@@ -167,6 +191,125 @@ class NewsCenterPage extends GetView<NewsCenterController> {
         ],
       ),
     );
+  }
+}
+
+// Aviso em linguagem simples quando a assinatura não está ativa neste
+// aparelho, com o botão para ativar (sem internet, só o texto)
+class _SignatureNotice extends StatelessWidget {
+  const _SignatureNotice({required this.controller});
+
+  final NewsCenterController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final Color accent = AppTone.warning.color;
+
+    return Obx(() {
+      final SigningKeyState state = controller.keyState.value;
+      final bool offline = state == SigningKeyState.offline;
+      final bool limit = state == SigningKeyState.limitReached;
+      final bool busy = controller.activating.value;
+
+      final String title;
+      final String message;
+      switch (state) {
+        case SigningKeyState.removed:
+          title = LocaleKeys.signatureRemovedTitle.tr;
+          message = LocaleKeys.signatureRemovedMessage.tr;
+        case SigningKeyState.limitReached:
+          title = LocaleKeys.signatureLimitTitle
+              .trParams({'max': '${controller.maxDevices}'});
+          message = LocaleKeys.signatureLimitMessage.tr;
+        case SigningKeyState.offline:
+          title = LocaleKeys.signatureNotActiveTitle.tr;
+          message = LocaleKeys.signatureOfflineMessage.tr;
+        default:
+          title = LocaleKeys.signatureNotActiveTitle.tr;
+          message = LocaleKeys.signatureMissingMessage.tr;
+      }
+
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: accent.withValues(alpha: 0.45)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  offline ? Icons.wifi_off_rounded : Icons.draw_rounded,
+                  color: accent,
+                  size: 28,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurface,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        message,
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontSize: 14,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            // No limite: abre a lista para remover um aparelho
+            if (limit) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.icon(
+                  onPressed: controller.openSigningDevices,
+                  style: FilledButton.styleFrom(backgroundColor: accent),
+                  icon: const Icon(Icons.devices_rounded),
+                  label: Text(LocaleKeys.viewSigningDevices.tr),
+                ),
+              ),
+            ] else if (!offline) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.icon(
+                  onPressed: busy ? null : controller.activateSignature,
+                  style: FilledButton.styleFrom(backgroundColor: accent),
+                  icon: busy
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.verified_user_rounded),
+                  label: Text(LocaleKeys.activateSignature.tr),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    });
   }
 }
 

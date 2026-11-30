@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:redescomunicacionais/app/modules/dashboard/controller/home_controller.dart';
-import 'package:redescomunicacionais/app/modules/mesh/transport/nearby_service.dart';
+import 'package:redescomunicacionais/app/modules/dtn/transport/nearby_service.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
 
@@ -27,7 +27,7 @@ class ConsolePage extends GetView<HomeController> {
         
         originalDebugPrint(message, wrapWidth: wrapWidth);
       };
-      debugPrint("Console Visual Iniciado. Aguardando eventos da Rede Mesh...");
+      debugPrint("Console Visual Iniciado. Aguardando eventos da DTN...");
     }
   }
 
@@ -37,7 +37,7 @@ class ConsolePage extends GetView<HomeController> {
     final isLight = Get.find<ThemeController>().isLight;
 
     return Scaffold(
-      appBar: AppBars.build(title: 'Console Mesh (Nearby)'),
+      appBar: AppBars.build(title: 'Troca entre aparelhos (testes)'),
       backgroundColor: isLight ? Colors.grey.shade100 : Colors.black,
       body: SafeArea(
         child: Padding(
@@ -54,7 +54,7 @@ class ConsolePage extends GetView<HomeController> {
                     onPressed: () async {
                       try {
                         final nearbyService = Get.find<NearbyService>();
-                        await nearbyService.startEpidemicMesh('Celular_Teste_${DateTime.now().second}');
+                        await nearbyService.startEpidemicRouting('Celular_Teste_${DateTime.now().second}');
                       } catch (e) {
                         debugPrint("Erro ao buscar NearbyService: $e");
                       }
@@ -71,7 +71,7 @@ class ConsolePage extends GetView<HomeController> {
                       try {
                         final nearbyService = Get.find<NearbyService>();
                         await nearbyService.stopAll();
-                        debugPrint("Malha Epidêmica Parada Manualmente.");
+                        debugPrint("Troca entre aparelhos parada manualmente.");
                       } catch (e) {
                         debugPrint("Erro: $e");
                       }

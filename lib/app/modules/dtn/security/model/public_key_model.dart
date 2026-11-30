@@ -59,7 +59,7 @@ class PublicKeyModel extends HiveObject {
   }
 
   // ==========================================
-  // SERIALIZAÇÃO PARA A REDE MESH (Usa String ISO-8601)
+  // SERIALIZAÇÃO PARA A DTN (Usa String ISO-8601)
   // ==========================================
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = {
@@ -74,7 +74,7 @@ class PublicKeyModel extends HiveObject {
       'revocationInfo': revocationInfo?.toJson(),
     };
 
-    // Remove campos nulos para economizar largura de banda na rede Mesh
+    // Remove campos nulos para economizar largura de banda na DTN
     data.removeWhere((key, value) => value == null);
 
     return data;
@@ -155,7 +155,7 @@ class RevocationInfo extends HiveObject {
   }
 
   // ==========================================
-  // SERIALIZAÇÃO PARA A REDE MESH (Usa String ISO-8601)
+  // SERIALIZAÇÃO PARA A DTN (Usa String ISO-8601)
   // ==========================================
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = {

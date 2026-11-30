@@ -24,8 +24,9 @@ class LoginRepository {
     return signInService.signInMicrosoft();
   }
 
-  Future<void> trySignInMicrosoft() {
-    return signInService.trySignInMicrosoft();
+  // Login silencioso pela sessão do Firebase (qualquer provedor)
+  Future<void> trySignInFromSession() {
+    return signInService.trySignInFromSession();
   }
 
   Future<void> logoutMicrosoft() {

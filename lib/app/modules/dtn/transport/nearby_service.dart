@@ -7,16 +7,18 @@ import 'package:get/get.dart';
 import 'package:nearby_connections/nearby_connections.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:redescomunicacionais/app/modules/mesh/security/model/public_key_package.dart';
-import 'package:redescomunicacionais/app/modules/mesh/security/package_service.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/model/public_key_package.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/package_service.dart';
 import 'package:redescomunicacionais/app/modules/news/controller/news_controller.dart';
 import 'package:redescomunicacionais/app/modules/news/data/model/news_package_model.dart';
 import 'package:redescomunicacionais/app/modules/news/data/repository/news_repository.dart' show NewsRepository;
 import 'package:redescomunicacionais/app/modules/utils/components/date_parser.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_states.dart';
 
-// Transporte da rede oportunista (DTN, roteamento epidêmico): dois aparelhos
-// se encontram pelo Nearby Connections, trocam o que falta e se separam.
+// Transporte da DTN (Delay-Tolerant Network) com epidemic routing e
+// store-carry-forward: dois aparelhos se encontram pelo Nearby Connections,
+// trocam o que falta e se separam; a matéria segue com quem a carrega até o
+// próximo encontro. Na interface: "troca entre aparelhos".
 //
 // Protocolo (mesmos tipos e campos das versões antigas do app):
 // - HANDSHAKE: ids + lastUpdated (ms UTC) das matérias que circulam e a data
@@ -109,7 +111,7 @@ class NearbyService extends GetxService {
     return true;
   }
 
-  Future<void> startEpidemicMesh(String userName) async {
+  Future<void> startEpidemicRouting(String userName) async {
     if (!isSupported) {
       debugPrint('NearbyService: a troca entre aparelhos só funciona no Android.');
       return;
@@ -118,7 +120,7 @@ class NearbyService extends GetxService {
     try {
       await _startAdvertising(userName);
       await _startDiscovery(userName);
-      debugPrint('NearbyService: troca entre aparelhos ligada (rede oportunista).');
+      debugPrint('NearbyService: troca entre aparelhos ligada (DTN).');
     } catch (e) {
       debugPrint('NearbyService: Erro ao ligar a troca: $e');
     }
@@ -279,7 +281,7 @@ class NearbyService extends GetxService {
   // Pacotes que circulam: os verificados (box principal, exceto rascunhos, que
   // ficam só no aparelho) + os de retransmissão (assinatura não verificada).
   // Para o mesmo id, fica o mais recente.
-  Future<Map<String, NewsPackageModel>> _meshPackages() async {
+  Future<Map<String, NewsPackageModel>> _dtnPackages() async {
     final Map<String, NewsPackageModel> result = {};
 
     void add(NewsPackageModel p) {
@@ -327,7 +329,7 @@ class NearbyService extends GetxService {
   void _sendHandshake(String endpointId) async {
     debugPrint('NearbyService: Preparando Handshake para $endpointId.');
     try {
-      final localNews = (await _meshPackages()).values;
+      final localNews = (await _dtnPackages()).values;
       final List<Map<String, dynamic>> handshakeItems = localNews
           .map((news) => {'id': news.id, 'lastUpdated': _wireDate(news.lastUpdated)})
           .toList();
@@ -377,7 +379,7 @@ class NearbyService extends GetxService {
     debugPrint("Começou a Conferir as matérias");
     final dynamic rawItems = data['items'];
     final List<dynamic> remoteItems = rawItems is List ? rawItems : const [];
-    final localNews = await _meshPackages();
+    final localNews = await _dtnPackages();
 
     for (final remoteItem in remoteItems) {
       // Um item ruim não interrompe os outros nem a checagem de chaves
@@ -485,7 +487,7 @@ class NearbyService extends GetxService {
   }
 
   // Matéria nova chegou aqui: mostra na tela e avisa os outros conectados
-  // (é assim que ela segue adiante na rede: repasse epidêmico)
+  // (é assim que ela segue adiante na rede: epidemic routing)
   Future<void> _onLocalPackagesChanged() async {
     if (Get.isRegistered<NewsController>()) {
       await Get.find<NewsController>().refreshFromHive();
@@ -518,7 +520,7 @@ class NearbyService extends GetxService {
   void _sendFullNewsPackage(String endpointId, String newsId) async {
     try {
       // Nunca envia rascunho (só pacotes que circulam)
-      final NewsPackageModel? package = (await _meshPackages())[newsId];
+      final NewsPackageModel? package = (await _dtnPackages())[newsId];
       if (package == null) return;
       await _sendAsFile(endpointId, newsId,
           {'type': 'FULL_NEWS_PACKAGE', 'package': package.toJson()});

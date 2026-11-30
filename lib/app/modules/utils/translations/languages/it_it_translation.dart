@@ -43,17 +43,17 @@ final Map<String, String> itItTranslation = {
   LocaleKeys.communicationCenter: 'Centro di comunicazione',
   LocaleKeys.connections: 'Connessioni',
   LocaleKeys.about: 'Informazioni',
-  LocaleKeys.meshConsoleMenu:
-      'Console Mesh (test)',
-  LocaleKeys.meshConsoleIntroTitle:
-      'Che cos\'è la Console Mesh?',
-  LocaleKeys.meshConsoleIntroMessage:
+  LocaleKeys.dtnConsoleMenu:
+      'Scambio tra telefoni (test)',
+  LocaleKeys.dtnConsoleIntroTitle:
+      'Che cos\'è lo scambio tra telefoni?',
+  LocaleKeys.dtnConsoleIntroMessage:
       'È uno strumento di test che mostra come le notizie passano da un telefono all\'altro, anche senza internet.',
-  LocaleKeys.meshConsoleIntroShare:
-      'I telefoni vicini si scambiano notizie usando Bluetooth e Wi-Fi, senza bisogno di internet. Lo chiamiamo "rete mesh".',
-  LocaleKeys.meshConsoleIntroRadar:
+  LocaleKeys.dtnConsoleIntroShare:
+      'I telefoni vicini si scambiano notizie usando Bluetooth e Wi-Fi, senza bisogno di internet. Ogni telefono conserva le notizie e le passa ai prossimi che incontra.',
+  LocaleKeys.dtnConsoleIntroRadar:
       'Nella console puoi attivare e disattivare questo scambio e seguire, in tempo reale, tutto ciò che viene inviato e ricevuto.',
-  LocaleKeys.meshConsoleIntroSafe:
+  LocaleKeys.dtnConsoleIntroSafe:
       'Viene usata dal team del progetto per i test. Usala senza paura: non cancella i tuoi articoli.',
   LocaleKeys.openConsole:
       'Apri console',
@@ -250,7 +250,46 @@ final Map<String, String> itItTranslation = {
       'Salvato sul dispositivo. Verrà inviato quando ci sarà internet.',
   LocaleKeys.newsNotEditable: 'Questo articolo non può essere modificato.',
   LocaleKeys.signatureNotActive:
-      'Connettiti a internet una volta per attivare la tua firma.',
+      'La tua firma non è attiva su questo dispositivo. Attivala nel Centro notizie.',
+  LocaleKeys.signatureNotActiveTitle: 'La tua firma non è ancora attiva',
+  LocaleKeys.signatureMissingMessage:
+      'Per inviare, approvare o rifiutare articoli, attiva la tua firma digitale su questo dispositivo. Basta farlo una volta.',
+  LocaleKeys.signatureRemovedTitle:
+      'La firma di questo dispositivo è stata rimossa',
+  LocaleKeys.signatureRemovedMessage:
+      'Questo dispositivo è uscito dall\'elenco dei dispositivi che firmano per te. Riattivala se vuoi tornare a firmare da qui.',
+  LocaleKeys.signatureLimitTitle:
+      'Hai già @max dispositivi con firma',
+  LocaleKeys.signatureLimitMessage:
+      'Per firmare da questo dispositivo, rimuovi dall\'elenco uno che non usi più.',
+  LocaleKeys.signatureOfflineMessage:
+      'Connettiti a internet per attivare la tua firma. Nel frattempo puoi salvare bozze.',
+  LocaleKeys.activateSignature: 'Attiva firma',
+  LocaleKeys.signatureActivated: 'Firma attivata su questo dispositivo!',
+  LocaleKeys.signatureActivationError:
+      'Non è stato possibile attivare la firma ora. Riprova tra qualche istante.',
+  LocaleKeys.signingDevicesTitle: 'Dispositivi con firma',
+  LocaleKeys.viewSigningDevices: 'Vedi dispositivi',
+  LocaleKeys.signingDevicesProfileInfo:
+      'Guarda quali dispositivi firmano articoli per te e rimuovi quelli che non usi più.',
+  LocaleKeys.signingDevicesOwnIntro:
+      'Fino a @max dispositivi possono firmare articoli per te. Rimuovi quelli che non usi più o che hai perso.',
+  LocaleKeys.signingDevicesAdminIntro:
+      'Dispositivi che firmano articoli per @email.',
+  LocaleKeys.thisDevice: 'Questo dispositivo',
+  LocaleKeys.legacyDeviceName: 'Dispositivo con una versione vecchia dell\'app',
+  LocaleKeys.deviceActivatedOn: 'Attivato il @date',
+  LocaleKeys.removeDevice: 'Rimuovi dispositivo',
+  LocaleKeys.removeDeviceConfirmTitle: 'Rimuovere questo dispositivo?',
+  LocaleKeys.removeDeviceConfirmMessage:
+      'Smetterà di firmare articoli. Gli articoli che ha già firmato restano validi.',
+  LocaleKeys.deviceRemovedSuccess: 'Dispositivo rimosso.',
+  LocaleKeys.deviceRemoveError:
+      'Non è stato possibile rimuovere il dispositivo ora.',
+  LocaleKeys.signingDevicesLoadError:
+      'Non è stato possibile caricare i dispositivi. Controlla internet e riprova.',
+  LocaleKeys.noSigningDevices: 'Nessun dispositivo con firma.',
+  LocaleKeys.tryAgain: 'Riprova',
   LocaleKeys.draftCopyHint:
       'Questo articolo è già stato inviato. "Salva bozza" conserva una copia solo su questo dispositivo; la versione inviata cambia solo quando la invii per la revisione.',
   LocaleKeys.newsSentForReview: 'Articolo inviato per la revisione con successo!',

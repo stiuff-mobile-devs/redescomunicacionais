@@ -1,37 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:redescomunicacionais/app/modules/mesh/transport/ui/console_page.dart';
+import 'package:redescomunicacionais/app/modules/dtn/transport/ui/console_page.dart';
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
 
-// Aviso mostrado antes de abrir o Console Mesh (aberto pelo menu lateral).
-// Explica em linguagem simples o que é a ferramenta de testes da rede mesh.
-class MeshConsoleIntro {
-  MeshConsoleIntro._();
+// Aviso mostrado antes de abrir o console da DTN (aberto pelo menu lateral).
+// Explica em linguagem simples ("troca entre aparelhos") a ferramenta de testes.
+class DtnConsoleIntro {
+  DtnConsoleIntro._();
 
   static Future<void> open() async {
     final bool? openConsole = await AppPopups.sheet<bool>(
-      title: LocaleKeys.meshConsoleIntroTitle.tr,
-      message: LocaleKeys.meshConsoleIntroMessage.tr,
+      title: LocaleKeys.dtnConsoleIntroTitle.tr,
+      message: LocaleKeys.dtnConsoleIntroMessage.tr,
       icon: Icons.hub_rounded,
       child: Column(
         children: [
           _Topic(
             icon: Icons.share_rounded,
             color: Colors.lightBlue,
-            text: LocaleKeys.meshConsoleIntroShare.tr,
+            text: LocaleKeys.dtnConsoleIntroShare.tr,
           ),
           const SizedBox(height: 12),
           _Topic(
             icon: Icons.radar_rounded,
             color: Colors.green,
-            text: LocaleKeys.meshConsoleIntroRadar.tr,
+            text: LocaleKeys.dtnConsoleIntroRadar.tr,
           ),
           const SizedBox(height: 12),
           _Topic(
             icon: Icons.science_outlined,
             color: Colors.amber.shade700,
-            text: LocaleKeys.meshConsoleIntroSafe.tr,
+            text: LocaleKeys.dtnConsoleIntroSafe.tr,
           ),
         ],
       ),

@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import 'package:redescomunicacionais/app/modules/user/data/model/user_model.dart';
 import 'package:redescomunicacionais/app/modules/utils/user/userRoles.dart';
-import 'package:redescomunicacionais/app/modules/mesh/security/model/public_key_model.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/model/public_key_model.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/model/signing_device.dart';
 import 'package:redescomunicacionais/app/modules/utils/components/friendly_exception.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
 
@@ -285,18 +286,78 @@ class UserProvider {
     }
   }
 
-  // Registra a chave pública na API. Lança erro se não conseguir (sem internet,
-  // permissão negada...): quem chama NÃO deve salvar a chave privada nesse caso.
-  Future<void> savePublicKey(PublicKeyModel publicKeyModel) async {
+  // Registra a chave pública DESTE aparelho na API. Lança erro se não
+  // conseguir (sem internet, cargo sem permissão, limite de aparelhos...):
+  // quem chama NÃO deve salvar a chave privada nesse caso.
+  // TODO(functions): a Function savePublicKey ainda não trata deviceId/
+  // deviceName nem restringe a editor/admin (hoje ignora os campos a mais e
+  // troca a chave única da conta). Especificação em
+  // docs/relatorios/modulo-mesh.md, seção 9.
+  Future<void> savePublicKey(PublicKeyModel publicKeyModel,
+      {required String deviceId, required String deviceName}) async {
     try {
       final callable = _functions.httpsCallable('savePublicKey');
-      await callable.call(publicKeyModel.toJson());
+      await callable.call({
+        ...publicKeyModel.toJson(),
+        'deviceId': deviceId,
+        'deviceName': deviceName,
+      });
     } on FirebaseFunctionsException catch (e) {
       debugPrint("Erro da API ao registrar a chave pública: ${e.code} ${e.message}");
       throw Exception("Chave pública não registrada (${e.code})");
     } catch (e) {
       debugPrint("Erro ao registrar a chave pública: $e");
       throw Exception("Chave pública não registrada");
+    }
+  }
+
+  // Cargo (lido de users/{uid}.role no servidor), aparelhos da conta e a
+  // situação deste aparelho. Lança erro sem internet.
+  // TODO(functions): criar a Function getSigningKeyStatus (equipe das
+  // Functions; especificação em docs/relatorios/modulo-mesh.md, seção 9).
+  // Enquanto não existir, a chamada falha e o app trata como sem internet:
+  // não gera chave nova (quem já tem chave continua assinando).
+  Future<SigningAccountStatus> getSigningKeyStatus(String deviceId) async {
+    try {
+      final callable = _functions.httpsCallable('getSigningKeyStatus');
+      final result = await callable.call({'deviceId': deviceId});
+      final dynamic data = result.data;
+      if (data is! Map) throw Exception('Resposta inválida');
+      return SigningAccountStatus.fromMap(data, UserRoles.user);
+    } on FirebaseFunctionsException catch (e) {
+      debugPrint("Erro da API ao consultar a assinatura: ${e.code} ${e.message}");
+      throw Exception("Status da assinatura indisponível (${e.code})");
+    }
+  }
+
+  // Aparelhos que assinam por uma conta (o próprio usuário ou, para admin,
+  // qualquer conta). Lança erro sem internet ou sem permissão.
+  // TODO(functions): criar a Function listSigningDevices (especificação em
+  // docs/relatorios/modulo-mesh.md, seção 9). Sem ela, a tela de aparelhos
+  // mostra o erro de carregamento.
+  Future<List<SigningDevice>> listSigningDevices(String email) async {
+    try {
+      final callable = _functions.httpsCallable('listSigningDevices');
+      final result = await callable.call({'email': email});
+      final dynamic data = result.data;
+      if (data is! Map) throw Exception('Resposta inválida');
+      return SigningDevice.listFrom(data['devices']);
+    } on FirebaseFunctionsException catch (e) {
+      debugPrint("Erro da API ao listar aparelhos: ${e.code} ${e.message}");
+      throw Exception("Aparelhos indisponíveis (${e.code})");
+    }
+  }
+
+  // Remove um aparelho da lista (ele deixa de assinar). Dono ou admin.
+  // TODO(functions): criar a Function removeSigningDevice (especificação em
+  // docs/relatorios/modulo-mesh.md, seção 9).
+  Future<void> removeSigningDevice(String email, String deviceId) async {
+    try {
+      final callable = _functions.httpsCallable('removeSigningDevice');
+      await callable.call({'email': email, 'deviceId': deviceId});
+    } on FirebaseFunctionsException catch (e) {
+      debugPrint("Erro da API ao remover aparelho: ${e.code} ${e.message}");
+      throw Exception("Aparelho não removido (${e.code})");
     }
   }
 

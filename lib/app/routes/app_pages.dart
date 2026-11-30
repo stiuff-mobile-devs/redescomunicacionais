@@ -11,6 +11,8 @@ import 'package:redescomunicacionais/app/modules/login/bindings/login_bindings.d
 import 'package:redescomunicacionais/app/modules/news/bindings/news_bindings.dart';
 import 'package:redescomunicacionais/app/modules/news_center/bindings/news_center_bindings.dart';
 import 'package:redescomunicacionais/app/modules/news_center/ui/news_center_page.dart';
+import 'package:redescomunicacionais/app/modules/signing_devices/bindings/signing_devices_binding.dart';
+import 'package:redescomunicacionais/app/modules/signing_devices/ui/signing_devices_page.dart';
 import 'package:redescomunicacionais/app/modules/splash/bindings/splash_bindings.dart';
 import 'package:redescomunicacionais/app/modules/user/bindings/user_bindings.dart';
 import 'package:redescomunicacionais/app/routes/app_routes.dart';
@@ -87,6 +89,11 @@ class AppPages {
       name: Routes.CONNECTIONS,
       page: () => const ConnectionsPage(),
       binding: ConnectionsBindings(),
+    ),
+    GetPage(
+      name: Routes.SIGNING_DEVICES,
+      page: () => const SigningDevicesPage(),
+      binding: SigningDevicesBinding(),
     ),
   ];
 }

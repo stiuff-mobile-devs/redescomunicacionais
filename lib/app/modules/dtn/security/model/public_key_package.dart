@@ -38,7 +38,7 @@ class PublicKeyPackage extends HiveObject {
   List<String> keysByEmail(String email) => publicKeys[email] ?? const [];
 
   // ==========================================
-  // SERIALIZAÇÃO PARA A REDE MESH (Usa String ISO-8601)
+  // SERIALIZAÇÃO PARA A DTN (Usa String ISO-8601)
   // ==========================================
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = {

@@ -6,7 +6,7 @@ Responda sempre em **português (PT-BR)**.
 
 **Redes Comunicacionais Locais (RCL)** — app Flutter (Android, iOS e Web) para produção e circulação colaborativa de notícias locais em cidades com menos de 10 mil habitantes no interior do RJ, onde a internet é instável. Projeto de TCC (UFF).
 
-As notícias são assinadas digitalmente (RSA) e circulam offline entre dispositivos por uma **rede oportunista** (DTN, com roteamento epidêmico, via Nearby Connections), além de serem sincronizadas com o Firebase quando há internet. **Assuma sempre que o dispositivo pode estar offline.**
+As notícias são assinadas digitalmente (RSA) e circulam offline entre dispositivos por uma **DTN** (*Delay-Tolerant Network*, com *epidemic routing*, via Nearby Connections; na interface: "troca entre aparelhos"), além de serem sincronizadas com o Firebase quando há internet. **Assuma sempre que o dispositivo pode estar offline.**
 
 - Flutter (sempre na última versão estável) / Dart `^3.5.4` / Java 21, gerência de estado e rotas com **GetX** ([padrão GetX Pattern](https://kauemurakami.github.io/getx_pattern/))
 - Firebase: Auth (Google e Apple), Firestore, Storage, Remote Config, Cloud Functions
@@ -63,11 +63,11 @@ Ao criar uma tela nova: adicionar a constante em `Routes`, registrar o `GetPage`
 
 | Ação | Status resultante | Efeitos |
 |---|---|---|
-| Salvar rascunho | Rascunho | Só no Hive (hoje fica num pacote assinado na mesma box, por compatibilidade). **Não** vai para a API nem para a mesh: a sincronização e o `NearbyService` filtram o status `rascunho`. Em matéria já enviada, cria uma **cópia** (id novo) e a versão que circula não muda (ver abaixo) |
+| Salvar rascunho | Rascunho | Só no Hive (hoje fica num pacote assinado na mesma box, por compatibilidade). **Não** vai para a API nem para a DTN: a sincronização e o `NearbyService` filtram o status `rascunho`. Em matéria já enviada, cria uma **cópia** (id novo) e a versão que circula não muda (ver abaixo) |
 | Enviar para revisão | Em revisão | Assina, cria `NewsPackageModel` com `isUploaded = false` |
 | Aceitar | Aprovado | Atualiza `lastUpdated`, reassina, entra na sincronização |
 | Rejeitar | Rejeitado | Atualiza `lastUpdated`, reassina, entra na sincronização |
-| Excluir | Deletado (**soft delete**) | Só o autor. Nunca apagar fisicamente: o status precisa se propagar pela mesh. Matéria excluída não pode mais ser editada (`canEdit`) nem excluída de novo (`canDelete`). **Exceção: rascunho é apagado do aparelho** (nunca saiu dele), com confirmação |
+| Excluir | Deletado (**soft delete**) | Só o autor. Nunca apagar fisicamente: o status precisa se propagar pela DTN. Matéria excluída não pode mais ser editada (`canEdit`) nem excluída de novo (`canDelete`). **Exceção: rascunho é apagado do aparelho** (nunca saiu dele), com confirmação |
 | Editar matéria já submetida | Volta obrigatoriamente para Em revisão | Novo `lastUpdated`, reassina, `isUploaded = false` |
 
 Regra geral: **toda alteração de conteúdo/status exige novo `lastUpdated` e nova assinatura**, senão a mudança não vence nos outros aparelhos.
@@ -75,7 +75,7 @@ Regra geral: **toda alteração de conteúdo/status exige novo `lastUpdated` e n
 **Pacote de matéria** (`NewsPackageModel`): `id` (UUID), `news` (NewsModel, imagens em Base64), `signature`, `email` (assinador), `lastUpdated`, `isUploaded`.
 
 **Sincronização híbrida** (todas as ações, exceto rascunho):
-- Mesh: o pacote fica sempre disponível para o `NearbyService`, online ou offline.
+- DTN: o pacote fica sempre disponível para o `NearbyService`, online ou offline.
 - Nuvem: se online, envia à API (`uploadNewsPackage`), que valida a assinatura e faz merge na coleção `news`; com sucesso, marca `isUploaded = true` no Hive. Se offline, mantém `isUploaded = false`.
 - Conflitos: **Last Write Wins** pelo `lastUpdated`.
 - **Offline first com fila**: criar, editar, aprovar, rejeitar e excluir funcionam sem internet. A ação grava e assina no Hive, a tela é atualizada na hora (`NewsController.onLocalNewsChanged`) e a sincronização roda em segundo plano. Só **gerar o par de chaves** exige internet.
@@ -99,39 +99,49 @@ Regra geral: **toda alteração de conteúdo/status exige novo `lastUpdated` e n
 - Na Home editorial: seta de voltar (volta à central), chips para trocar de filtro e nada de drawer, busca ou FAB. O `NewsWidgets` recebe o modo por parâmetro (`mode`); não use flags globais.
 - As listas da central **não aplicam o filtro de cidade** do feed (rascunho pode não ter cidade); contadores dos cards = tamanho das listas. As listas são montadas do Hive logo no `NewsController.onInit`, antes da sincronização.
 
-## Segurança e chaves (`modules/mesh/security/`)
+## Segurança e chaves (`modules/dtn/security/`)
 
 - RSA 2048 com pointycastle (`FortunaRandom`), assinatura RSA + SHA-256 em Base64 (`toSign`/`toCheck`). PEM com cabeçalhos próprios `NEIGHBOR_NEWS`; `importPublicKey` rejeita chaves sem esse cabeçalho.
-- Arquivos: `keys_service.dart` (RSA), `key_storage_service.dart` (cofre), `signing_key_service.dart` (chave da conta), `package_service.dart` (assinar/verificar pacotes) e `model/` (`PublicKeyModel`, `PublicKeyPackage`).
-- **Chave privada**: só no `flutter_secure_storage`, **uma por conta** (alias com o e-mail). Nunca logar, enviar à rede, salvar no Hive/GetStorage ou incluir em pacotes. Logout não apaga (cada conta usa a sua). A chave antiga (uma por aparelho, sem e-mail) só é migrada para a conta se a pública dela estiver registrada para aquele e-mail no pacote de chaves.
-- **Geração só online** (`SigningKeyService.ensureKeyForCurrentUser`): roda no login (sem travar a tela, em `compute`) e quando a internet volta. A privada só é persistida **depois** que a pública for registrada com sucesso (`savePublicKey` lança erro se falhar).
+- Arquivos: `keys_service.dart` (RSA), `key_storage_service.dart` (cofre e id do aparelho), `signing_key_service.dart` (chave deste aparelho), `package_service.dart` (assinar/verificar pacotes) e `model/` (`PublicKeyModel`, `PublicKeyPackage`, `SigningDevice`/`SigningAccountStatus`, estes dois fora do Hive).
+- **Chave privada**: só no `flutter_secure_storage` (alias com o e-mail). Nunca logar, enviar à rede, salvar no Hive/GetStorage ou incluir em pacotes. Logout não apaga (cada conta usa a sua).
+- **Backend pendente**: o app já chama `getSigningKeyStatus`, `listSigningDevices`, `removeSigningDevice` e o `savePublicKey` com `deviceId`, mas essas Functions são da **outra equipe** e ainda não existem/não tratam os campos (`TODO(functions)` no `user_provider.dart`; especificação em `docs/relatorios/modulo-mesh.md`, seção 9). Até lá, o app trata a falha como "sem internet" e não gera chave nova. **Não escreva essas Functions**: faça só a chamada no app, com TODO, e atualize o relatório.
+- **A chave é vinculada ao e-mail** (cofre, `public_keys/{email}`, pacote de chaves e assinatura). O `deviceId` serve só para o controle de aparelhos (limite e remoção); não entra na assinatura nem no pacote.
+- **Uma chave por aparelho, até 3 por conta**. Cada aparelho tem um id (UUID no cofre, `getOrCreateDeviceId`) e registra a própria pública com `deviceId`/`deviceName`. Em `public_keys/{email}`: `devices`, `publicKey` (chave antiga sem aparelho, das versões anteriores; ocupa vaga até ser assumida), `oldPublicKeys` e `removedDeviceIds`. O pacote de chaves mantém o formato (`e-mail → [ativas..., antigas...]`): a verificação testa todas, então é compatível com versões antigas.
+- **Quem tem chave**: só **editor e admin** (`UserRoles.canSign`). O cargo vem da Function `getSigningKeyStatus` (lê `users/{uid}.role`) e o `savePublicKey` recusa outros cargos. Chaves já geradas por `user` antes dessa regra foram mantidas.
+- **Situação da assinatura neste aparelho** (`SigningKeyService.checkStatus` → `SigningKeyState`): `notAllowed`, `active`, `missing` (sem chave e com vaga), `removed` (removido pelo dono/admin), `limitReached` (3 aparelhos) e `offline`. Online, chave local que não é a registrada para este aparelho é apagada; se for a chave antiga sem aparelho, o aparelho a **assume** (sem gerar outra). Offline usa o cargo do Hive e o pacote de chaves local.
+- **Geração só online**, em `compute`. Automática (`ensureKeyForCurrentUser`) no login (Google, Microsoft, Apple), no login silencioso e quando a internet volta, **só no estado `missing`**; aparelho removido só volta pelo botão da central. A privada só é persistida **depois** que a pública for registrada; depois o pacote de chaves é baixado de novo.
+- **Remover aparelho** (`removeSigningDevice`, dono ou admin): a chave vai para `oldPublicKeys` e o aparelho para `removedDeviceIds`. Tela `SigningDevicesPage` (`Routes.SIGNING_DEVICES`; o admin passa `{'email': ...}`), aberta pelo perfil ("Aparelhos com assinatura", só editor/admin), pela central e pelo admin.
+- **Central da matéria**: editor/admin sem assinatura ativa vê um aviso em linguagem simples ("assinatura") com "Ativar assinatura" (ou "Ver aparelhos" no limite); sem internet, só o texto. Também mostra o atalho "Aparelhos com assinatura".
 - **Sem chave ativa**: rascunho é salvo **sem assinatura** (nunca sai do aparelho); enviar, aprovar, rejeitar e excluir mostram `LocaleKeys.signatureNotActive`.
 - **Rotação**: a chave antiga vai para `oldPublicKeys`. A verificação de matérias deve testar a chave ativa **e** as antigas. Revogação (`revocationInfo`) **ainda não é aplicada** (regra em definição; ver `docs/relatorios/modulo-mesh.md`).
 - **Autoridade certificadora**: a API assina o `PublicKeyPackage` com sua chave privada (só no backend). A chave pública da API é embutida no app; todo pacote de chaves recebido (da API ou de vizinho) é validado com ela e **só é salvo se o `timestamp` for mais novo que o local** (anti-replay).
 - Pacote de chaves atualizado → `OfflinePackageService.revalidateRelayPackages()` testa de novo a caixa de retransmissão e move as matérias que passaram a ser válidas.
 - Chaves públicas são registradas via API, nunca escritas direto no Firestore.
 
-## Rede oportunista (`modules/mesh/`)
+## Rede DTN — troca entre aparelhos (`modules/dtn/`)
 
-**Terminologia:** não é uma rede em malha (*mesh*), que roteia mensagens em tempo real por um caminho de aparelhos conectados. É uma **rede oportunista / DTN** (tolerante a atrasos e interrupções) com **roteamento epidêmico** e estratégia **armazenar-carregar-repassar** (*store-carry-forward*): dois aparelhos se encontram, trocam o que falta e a matéria segue no bolso das pessoas até o próximo encontro. Use esses termos na documentação. O nome `mesh` no código (pasta, classes, "Console Mesh") é **provisório** e será trocado quando o termo final for escolhido.
+**Terminologia:** não é uma rede em malha (*mesh*), que roteia mensagens em tempo real por um caminho de aparelhos conectados. É uma **DTN** (*Delay-Tolerant Network*) com *epidemic routing* e estratégia *store-carry-forward*: dois aparelhos se encontram, trocam o que falta e a matéria segue no bolso das pessoas até o próximo encontro.
+- **Em código, comentários e documentação técnica**: termos acadêmicos em inglês (DTN, *epidemic routing*, *store-carry-forward*, *opportunistic network*). Não use "mesh", "rede oportunista" nem "roteamento epidêmico".
+- **Na interface** (público leigo): português simples, sem jargão: "troca entre aparelhos", "guarda e repassa as notícias".
+- Não mexa em `docs/tcc` (o texto do TCC será refeito à parte). Os relatórios em `docs/relatorios/` podem ser atualizados (ex.: pendências para a equipe das Functions).
 
-**Ativação:** na fase de testes, a troca **só liga pelo botão do Console** (menu lateral); todos participam, inclusive convidados (recebem e repassam; só quem tem chave assina). Ligar sozinho ao abrir o app e em segundo plano está planejado, não implementado. Pendências em `docs/relatorios/modulo-mesh.md` (local, fora do git).
+**Ativação:** na fase de testes, a troca **só liga pelo botão do Console** (menu lateral, "Troca entre aparelhos (testes)"); todos participam, inclusive convidados (recebem e repassam; só quem tem chave assina). Ligar sozinho ao abrir o app e em segundo plano está planejado, não implementado.
 
-Arquivo principal: `modules/mesh/transport/nearby_service.dart` (console de testes em `mesh/transport/ui/`).
+Arquivo principal: `modules/dtn/transport/nearby_service.dart` (console de testes em `dtn/transport/ui/`, `DtnConsoleIntro`).
 
 `NearbyService` é um `GetxService` (vive fora da UI) usando `nearby_connections` com estratégia `P2P_CLUSTER`.
 
-- `startEpidemicMesh` pede permissões (Bluetooth, localização) e ativa anúncio + descoberta; conexões são aceitas automaticamente e são simétricas.
+- `startEpidemicRouting` pede permissões (Bluetooth, localização) e ativa anúncio + descoberta; conexões são aceitas automaticamente e são simétricas.
 - **Handshake**: troca apenas metadados (IDs + `lastUpdated` das notícias e timestamp do pacote de chaves), com datas em **UTC e milissegundos** (`DateParser.toJsIso`; comparações por `millisecondsSinceEpoch`). Item inválido é ignorado sem interromper o resto.
 - **Quem precisa pede** (pull): cada lado pede (`REQUEST_NEWS`/`REQUEST_KEYS`) o que falta ou está mais novo no outro; nada é enviado sem pedido. Mesmos 5 tipos de mensagem das versões antigas.
-- **Aviso aos conectados** (`announceToConnected`): após mudança local (`NewsController.onLocalNewsChanged`) ou matéria recebida, reenvia o handshake aos aparelhos conectados (repasse epidêmico), agrupando mudanças em ~2 s. Matéria recebida e válida atualiza a tela (`NewsController.refreshFromHive`).
+- **Aviso aos conectados** (`announceToConnected`): após mudança local (`NewsController.onLocalNewsChanged`) ou matéria recebida, reenvia o handshake aos aparelhos conectados (*epidemic routing*), agrupando mudanças em ~2 s. Matéria recebida e válida atualiza a tela (`NewsController.refreshFromHive`).
 - **Transporte**: payload de bytes para mensagens pequenas (**limite de 32 KB**); matérias completas (até ~1 MB com imagens) e pacotes de chaves vão como **arquivo temporário** com nome único, apagado quando a transferência termina (envio) ou após a leitura (recebimento). Com muitas matérias o handshake pode passar de 32 KB (lotes por região estão planejados).
 - `_processIncomingJson` trata: handshake, pedidos de matéria/chaves, recebimento de matéria e recebimento de chaves.
 - Matéria com assinatura inválida ou de autor sem chave conhecida: **não é exibida** nem sobrescreve a versão válida. O pacote vai para a box `news_relay_packages` (mesmo adapter, sem typeId novo) e continua sendo repassado (nó de retransmissão). Ela nunca é enviada à API. Quando chega uma versão válida, ela entra na box principal (`news_packages`) se for mais nova, e a cópia de retransmissão é removida.
-- O handshake e os envios usam `_meshPackages()`: a box principal (sem rascunhos) mais a de retransmissão, ficando o mais recente por id.
-- Alterações no formato dos pacotes precisam ser compatíveis entre app e Functions (`functions/src/model/`) e com versões antigas do app em circulação na mesh.
+- O handshake e os envios usam `_dtnPackages()`: a box principal (sem rascunhos) mais a de retransmissão, ficando o mais recente por id.
+- Alterações no formato dos pacotes precisam ser compatíveis entre app e Functions (`functions/src/model/`) e com versões antigas do app em circulação na DTN. Nomes de boxes do Hive, `typeId`s e tipos de mensagem do handshake **não mudam** com renomeações.
 
-**Ainda não implementado** (não presuma que existe; só implemente se pedido): worker em segundo plano para reenviar pacotes com `isUploaded = false` com o app fechado (hoje o reenvio só acontece com o app aberto), restrição de editor por `cities` e flag "Importância da Imagem" (prioridade de envio de imagens na mesh — regra ainda em discussão).
+**Ainda não implementado** (não presuma que existe; só implemente se pedido): worker em segundo plano para reenviar pacotes com `isUploaded = false` com o app fechado (hoje o reenvio só acontece com o app aberto), restrição de editor por `cities` e flag "Importância da Imagem" (prioridade de envio de imagens na DTN — regra ainda em discussão).
 
 ## Firebase e API
 
@@ -140,8 +150,8 @@ Arquivo principal: `modules/mesh/transport/nearby_service.dart` (console de test
 - Ao alterar um fluxo que ainda acessa o Firestore direto no app, migre-o para uma Function em vez de ampliar o acesso direto.
 - **Ainda falta migrar** (acesso direto ao Firestore no app hoje): em `user_provider.dart`, a coleção `users` (login, nome, listagem e exclusão); em `news_provider.dart`, leitura de notícias; e `release_notes_service.dart` (`app_updates`).
 
-- **Cloud Functions** (`functions/src/`): `controller/` (endpoints `onCall`/`onRequest`), `service/`, `repository/` e `model/`. Endpoints: `healthCheck`, `savePublicKey`, `getPublicKeysPackage`, `uploadNewsPackage`, `setUserRole`. Planejados (ainda não existem): `syncUserProfile`, `updateUserProfile`, `deleteUserAccount`, `listUsers`. Documentação completa em [functions/README.md](functions/README.md) — mantenha-a atualizada ao alterar/criar endpoints.
-- No Flutter, chamar as functions sempre com `FirebaseFunctions.instanceFor(region: 'southamerica-east1')`. As chamadas ficam nos providers/serviços (`news_provider.dart`, `user_provider.dart`, `mesh/security/package_service.dart`).
+- **Cloud Functions** (`functions/src/`): `controller/` (endpoints `onCall`/`onRequest`), `service/`, `repository/` e `model/`. Endpoints: `healthCheck`, `savePublicKey`, `getPublicKeysPackage`, `uploadNewsPackage`, `setUserRole`. Planejados (ainda não existem): `syncUserProfile`, `updateUserProfile`, `deleteUserAccount`, `listUsers`, e os de aparelhos com assinatura (`getSigningKeyStatus`, `listSigningDevices`, `removeSigningDevice`, mudanças em `savePublicKey`/`uploadNewsPackage`; ver `docs/relatorios/modulo-mesh.md`, seção 9). As Functions são feitas por outra equipe. Documentação completa em [functions/README.md](functions/README.md) — mantenha-a atualizada ao alterar/criar endpoints.
+- No Flutter, chamar as functions sempre com `FirebaseFunctions.instanceFor(region: 'southamerica-east1')`. As chamadas ficam nos providers/serviços (`news_provider.dart`, `user_provider.dart`, `dtn/security/package_service.dart`).
 
 ### Usuários e papéis no Firestore
 
@@ -196,10 +206,10 @@ Ao mudar um modelo Hive, não reaproveite `@HiveField` removidos e rode o `build
    - Uso: `LocaleKeys.cancel.tr`. Nunca use `'texto'.tr` com string solta.
    - Frases com variáveis usam `@nome` + `trParams` (ex.: `LocaleKeys.cityLabel.trParams({'city': c})`), **nunca concatenação** (a ordem das palavras muda entre idiomas).
    - Ao criar uma chave, adicione-a em `LocaleKeys` e nos **4** dicionários de `modules/utils/translations/languages/` (`pt_br`, `en_us`, `es_es`, `it_it`), no mesmo bloco. O `test/translations_test.dart` confere chaves, valores vazios e `@parâmetros`: rode `flutter test test/translations_test.dart`.
-   - **Categorias e tipos** são gravados nas matérias em português (dados da mesh e da assinatura): não altere esses valores em `LocaleKeys`. Para exibir, use `NewsLabels.category()`/`NewsLabels.type()` (`modules/utils/news/news_labels.dart`); papéis usam `UserRoles.label()`.
+   - **Categorias e tipos** são gravados nas matérias em português (dados da DTN e da assinatura): não altere esses valores em `LocaleKeys`. Para exibir, use `NewsLabels.category()`/`NewsLabels.type()` (`modules/utils/news/news_labels.dart`); papéis usam `UserRoles.label()`.
    - Datas visíveis usam `AppTranslation.formatDate()`. O idioma escolhido é salvo no GetStorage por `AppTranslation.changeLocale()`. O padrão/fallback é `pt_BR`.
    - Erros mostrados ao usuário usam mensagens traduzidas; o detalhe técnico (`$e`) vai só para o `debugPrint`. Para uma mensagem específica, lance `FriendlyException(LocaleKeys.x)` (`modules/utils/components/friendly_exception.dart`).
-   - Fora da tradução: o Console Mesh (tela de desenvolvedor), nomes de cidades e dos grupos de chat.
+   - Fora da tradução: a tela do console da troca entre aparelhos (desenvolvedor; o aviso antes de abrir é traduzido), nomes de cidades e dos grupos de chat.
 4. **Pop-ups só pelo `AppPopups`** (campo de texto dentro de folha: o `TextEditingController` deve viver num `StatefulWidget` da própria folha e ser descartado no `dispose` dele, nunca logo após o `await` — causa o erro `_dependents.isEmpty`) (`modules/utils/popups/app_popups.dart`). Nunca use `showDialog`, `Get.dialog`, `Get.snackbar`, `Get.bottomSheet`, `showModalBottomSheet` ou `ScaffoldMessenger` direto nas telas.
    - Mensagem rápida: `AppPopups.success/error/warning/info(texto)` (snackbar flutuante embaixo, com ícone).
    - Confirmação: `await AppPopups.confirm(...)` → `bool` (`destructive: true` para excluir).
@@ -211,4 +221,4 @@ Ao mudar um modelo Hive, não reaproveite `@HiveField` removidos e rode o `build
    - A seta de voltar e o ícone do menu (quando há drawer) são automáticos; passe `leading` só para comportamentos especiais (ex.: WebView). Filtros/abas vão em `bottom`.
    - Para um tom novo, adicione-o em `AppTone` (e reaproveite a cor em outros destaques da tela, como os cards da central).
 6. **Não quebre a segurança**: nunca exponha a chave privada, nunca desative a verificação de assinatura nem aceite pacotes de chaves sem validar com a chave pública da API.
-7. **Não quebre a compatibilidade da mesh**: mudanças em `NewsPackageModel`, `PublicKeyPackage` ou no handshake devem continuar legíveis por versões antigas do app e pelas Functions.
+7. **Não quebre a compatibilidade da DTN**: mudanças em `NewsPackageModel`, `PublicKeyPackage` ou no handshake devem continuar legíveis por versões antigas do app e pelas Functions.

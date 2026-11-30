@@ -10,6 +10,7 @@ import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.
 import 'package:redescomunicacionais/app/modules/utils/widgets/blinking_loading_icon.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/city_selector_widget.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
+import 'package:redescomunicacionais/app/routes/app_routes.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/app_theme.dart';
 
 class AdminPage extends GetView<AdminController> {
@@ -318,6 +319,15 @@ class AdminPage extends GetView<AdminController> {
                         }
                       },
                     ),
+                  ),
+
+                // Aparelhos que assinam por este editor/admin (ver e remover)
+                if (isCurrentUserAdmin && (selectedUserCurrentRole == UserRoles.editor || selectedUserCurrentRole == UserRoles.admin))
+                  IconButton(
+                    icon: const Icon(Icons.devices_rounded, color: Colors.white70),
+                    tooltip: LocaleKeys.signingDevicesTitle.tr,
+                    onPressed: () => Get.toNamed(Routes.SIGNING_DEVICES,
+                        arguments: {'email': selectedUserEmail}),
                   ),
               ],
             ),

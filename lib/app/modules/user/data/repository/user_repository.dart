@@ -1,6 +1,7 @@
 import 'package:redescomunicacionais/app/modules/user/data/model/user_model.dart';
 import 'package:redescomunicacionais/app/modules/user/data/provider/user_provider.dart';
-import 'package:redescomunicacionais/app/modules/mesh/security/model/public_key_model.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/model/public_key_model.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/model/signing_device.dart';
 
 class UserRepository {
   UserRepository();
@@ -40,9 +41,26 @@ class UserRepository {
     return _userProvider.updateUserNameToFirebase(userId, name);
   }
 
-  // Registra a chave pública na API; lança erro se não conseguir
-  Future<void> createPublicKey(PublicKeyModel publicKeyModel) async {
-    return _userProvider.savePublicKey(publicKeyModel);
+  // Registra a chave pública deste aparelho na API; lança erro se não conseguir
+  Future<void> createPublicKey(PublicKeyModel publicKeyModel,
+      {required String deviceId, required String deviceName}) async {
+    return _userProvider.savePublicKey(publicKeyModel,
+        deviceId: deviceId, deviceName: deviceName);
+  }
+
+  // Cargo, aparelhos da conta e situação deste aparelho; lança erro sem internet
+  Future<SigningAccountStatus> getSigningKeyStatus(String deviceId) {
+    return _userProvider.getSigningKeyStatus(deviceId);
+  }
+
+  // Aparelhos que assinam por uma conta (dono ou admin)
+  Future<List<SigningDevice>> listSigningDevices(String email) {
+    return _userProvider.listSigningDevices(email);
+  }
+
+  // Remove um aparelho da conta (dono ou admin)
+  Future<void> removeSigningDevice(String email, String deviceId) {
+    return _userProvider.removeSigningDevice(email, deviceId);
   }
 
    Future<void> saveLocalSelectedCity(String cityName) async {
