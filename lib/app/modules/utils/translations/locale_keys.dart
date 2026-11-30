@@ -328,6 +328,11 @@ abstract class LocaleKeys {
       'Não foi possível carregar os aparelhos. Verifique a internet e tente de novo.';
   static const noSigningDevices = 'Nenhum aparelho com assinatura.';
   static const tryAgain = 'Tentar de novo';
+  // Data do pacote de chaves guardado no aparelho
+  static const keysPackageUpdatedAt =
+      'Chaves de assinatura atualizadas em @date';
+  static const keysPackageMissing =
+      'Este aparelho ainda não recebeu as chaves de assinatura.';
   // Function de assinatura ainda não publicada (diferente de sem internet)
   static const signatureFeatureUnavailable =
       'Este recurso ainda não está disponível. Ele será liberado em breve.';

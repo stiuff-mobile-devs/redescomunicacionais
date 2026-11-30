@@ -287,6 +287,10 @@ final Map<String, String> enUsTranslation = {
       'Could not load the devices. Check your internet and try again.',
   LocaleKeys.noSigningDevices: 'No devices with a signature.',
   LocaleKeys.tryAgain: 'Try again',
+  LocaleKeys.keysPackageUpdatedAt:
+      'Signature keys updated on @date',
+  LocaleKeys.keysPackageMissing:
+      'This device has not received the signature keys yet.',
   LocaleKeys.signatureFeatureUnavailable:
       'This feature is not available yet. It will be released soon.',
   LocaleKeys.signatureUnavailableMessage:

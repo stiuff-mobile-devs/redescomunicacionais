@@ -73,6 +73,11 @@ class AppTranslation extends Translations {
   static String formatDate(DateTime date) =>
       DateFormat.yMd(currentLocale.toString()).format(date);
 
+  // Data e hora curtas no idioma atual, em horário local
+  // (ex.: 06/11/2026 14:30 em pt_BR)
+  static String formatDateTime(DateTime date) =>
+      DateFormat.yMd(currentLocale.toString()).add_Hm().format(date.toLocal());
+
   // Troca o idioma do app e grava a escolha para as próximas aberturas
   static Future<void> changeLocale(Locale locale) async {
     final normalized = normalizeLocale(locale);

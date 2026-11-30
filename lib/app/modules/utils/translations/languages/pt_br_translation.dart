@@ -292,6 +292,10 @@ final Map<String, String> ptBrTranslation = {
       'Não foi possível carregar os aparelhos. Verifique a internet e tente de novo.',
   LocaleKeys.noSigningDevices: 'Nenhum aparelho com assinatura.',
   LocaleKeys.tryAgain: 'Tentar de novo',
+  LocaleKeys.keysPackageUpdatedAt:
+      'Chaves de assinatura atualizadas em @date',
+  LocaleKeys.keysPackageMissing:
+      'Este aparelho ainda não recebeu as chaves de assinatura.',
   LocaleKeys.signatureFeatureUnavailable:
       'Este recurso ainda não está disponível. Ele será liberado em breve.',
   LocaleKeys.signatureUnavailableMessage:

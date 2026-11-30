@@ -290,6 +290,10 @@ final Map<String, String> esEsTranslation = {
       'No fue posible cargar los dispositivos. Revisa tu internet e inténtalo de nuevo.',
   LocaleKeys.noSigningDevices: 'Ningún dispositivo con firma.',
   LocaleKeys.tryAgain: 'Intentar de nuevo',
+  LocaleKeys.keysPackageUpdatedAt:
+      'Claves de firma actualizadas el @date',
+  LocaleKeys.keysPackageMissing:
+      'Este dispositivo todavía no recibió las claves de firma.',
   LocaleKeys.signatureFeatureUnavailable:
       'Esta función todavía no está disponible. Se habilitará pronto.',
   LocaleKeys.signatureUnavailableMessage:

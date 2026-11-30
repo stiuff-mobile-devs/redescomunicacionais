@@ -116,6 +116,7 @@ Regra geral: **toda alteração de conteúdo/status exige novo `lastUpdated` e n
 - **Rotação**: a chave antiga vai para `oldPublicKeys`. A verificação de matérias deve testar a chave ativa **e** as antigas. Revogação (`revocationInfo`) **ainda não é aplicada** (regra em definição; ver `docs/relatorios/modulo-mesh.md`).
 - **Autoridade certificadora**: a API assina o `PublicKeyPackage` com sua chave privada (só no backend). A chave pública da API é embutida no app; todo pacote de chaves recebido (da API ou de vizinho) é validado com ela e **só é salvo se o `timestamp` for mais novo que o local** (anti-replay).
 - Pacote de chaves atualizado → `OfflinePackageService.revalidateRelayPackages()` testa de novo a caixa de retransmissão e move as matérias que passaram a ser válidas.
+- Datas no `toJson` dos modelos de chave sempre com `DateParser.toJsIso` (UTC com `Z`); `PublicKeyPackage.keysByEmail` ignora maiúsculas/minúsculas. A data do pacote aparece na tela "Aparelhos com assinatura" e no Console. Melhorias pendentes do pacote nas Functions: `docs/relatorios/modulo-mesh.md`, seção 10.
 - Chaves públicas são registradas via API, nunca escritas direto no Firestore.
 
 ## Rede DTN — troca entre aparelhos (`modules/dtn/`)

@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:redescomunicacionais/app/modules/dashboard/controller/home_controller.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/model/public_key_package.dart';
 import 'package:redescomunicacionais/app/modules/dtn/transport/nearby_service.dart';
+import 'package:redescomunicacionais/app/modules/news/data/repository/news_repository.dart';
+import 'package:redescomunicacionais/app/modules/utils/translations/app_translations.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
 
@@ -89,6 +92,20 @@ class ConsolePage extends GetView<HomeController> {
                     label: const Text('Limpar Logs'),
                   )
                 ],
+              ),
+              // Data do pacote de chaves deste aparelho (texto de dev)
+              const SizedBox(height: 8),
+              FutureBuilder<PublicKeyPackage?>(
+                future: NewsRepository().getPublicKeyPackage(),
+                builder: (context, snapshot) {
+                  final DateTime? date = snapshot.data?.timestamp;
+                  return Text(
+                    date == null
+                        ? 'Pacote de chaves: nenhum'
+                        : 'Pacote de chaves: ${AppTranslation.formatDateTime(date)}',
+                    style: const TextStyle(fontSize: 12),
+                  );
+                },
               ),
               // Nearby Connections só existe no Android
               if (!Get.find<NearbyService>().isSupported) ...[

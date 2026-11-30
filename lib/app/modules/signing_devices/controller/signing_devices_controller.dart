@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:redescomunicacionais/app/modules/dtn/security/model/signing_device.dart';
 import 'package:redescomunicacionais/app/modules/dtn/security/signing_key_service.dart';
+import 'package:redescomunicacionais/app/modules/news/data/repository/news_repository.dart';
 import 'package:redescomunicacionais/app/modules/user/data/repository/user_repository.dart';
 import 'package:redescomunicacionais/app/modules/utils/components/friendly_exception.dart';
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
@@ -32,6 +33,19 @@ class SigningDevicesController extends GetxController {
 
   int get maxDevices => SigningKeyService.lastAccountStatus?.maxDevices ?? 3;
 
+  // Data do pacote de chaves guardado neste aparelho (funciona offline);
+  // null = o aparelho ainda não recebeu nenhum
+  final Rxn<DateTime> keysPackageDate = Rxn<DateTime>();
+
+  Future<void> _loadKeysPackageDate() async {
+    try {
+      keysPackageDate.value =
+          (await NewsRepository().getPublicKeyPackage())?.timestamp;
+    } catch (e) {
+      debugPrint('Erro ao ler a data do pacote de chaves: $e');
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -58,6 +72,7 @@ class SigningDevicesController extends GetxController {
     if (email.value.isEmpty) return;
     loading.value = true;
     loadFailed.value = false;
+    await _loadKeysPackageDate();
     try {
       devices.assignAll(await _userRepository.listSigningDevices(email.value));
     } catch (e) {

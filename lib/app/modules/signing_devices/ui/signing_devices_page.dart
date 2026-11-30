@@ -48,6 +48,8 @@ class SigningDevicesPage extends GetView<SigningDevicesController> {
                       icon: const Icon(Icons.refresh_rounded),
                       label: Text(LocaleKeys.tryAgain.tr),
                     ),
+                    const SizedBox(height: 24),
+                    const _KeysPackageLine(),
                   ],
                 ),
               ),
@@ -85,12 +87,52 @@ class SigningDevicesPage extends GetView<SigningDevicesController> {
                     ),
                   ),
                 ...controller.devices.map((d) => _DeviceCard(device: d)),
+                const SizedBox(height: 8),
+                const _KeysPackageLine(),
               ],
             ),
           );
         }),
       ),
     );
+  }
+}
+
+// Quando as chaves de assinatura deste aparelho foram atualizadas (ajuda a
+// perceber um aparelho há muito tempo sem receber chaves novas)
+class _KeysPackageLine extends GetView<SigningDevicesController> {
+  const _KeysPackageLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Obx(() {
+      final DateTime? date = controller.keysPackageDate.value;
+      final String text = date == null
+          ? LocaleKeys.keysPackageMissing.tr
+          : LocaleKeys.keysPackageUpdatedAt
+              .trParams({'date': AppTranslation.formatDateTime(date)});
+
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.key_rounded,
+              size: 16, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      );
+    });
   }
 }
 
