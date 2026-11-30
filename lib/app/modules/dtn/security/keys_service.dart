@@ -43,7 +43,6 @@ class KeysServices {
     final rawString = "$modulus|$exponent";
 
     final base64Key = base64.encode(utf8.encode(rawString));
-    debugPrint("Chave Publica em string: $base64Key");
     return "$_pubHeader\n$base64Key\n$_pubFooter";
   }
 

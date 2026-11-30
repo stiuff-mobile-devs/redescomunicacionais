@@ -7,7 +7,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:redescomunicacionais/app/modules/dashboard/controller/home_controller.dart';
-import 'package:redescomunicacionais/app/modules/mesh/transport/nearby_service.dart';
+import 'package:redescomunicacionais/app/modules/dtn/transport/nearby_service.dart';
 import 'package:redescomunicacionais/app/modules/news/data/model/news_form_data.dart';
 import 'package:redescomunicacionais/app/modules/news/data/model/news_model.dart';
 import 'package:redescomunicacionais/app/modules/utils/components/friendly_exception.dart';
@@ -101,7 +101,7 @@ class NewsController extends GetxController {
   Future<void> onLocalNewsChanged() async {
     await _rebuildListsFromHive();
     unawaited(requestSync());
-    // Aparelhos já conectados pela rede oportunista recebem a novidade sem
+    // Aparelhos já conectados pela DTN (troca entre aparelhos) recebem a novidade sem
     // precisar reconectar
     if (Get.isRegistered<NearbyService>()) {
       Get.find<NearbyService>().announceToConnected();

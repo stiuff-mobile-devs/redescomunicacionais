@@ -2,8 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart' show Inst;
 import 'package:redescomunicacionais/app/modules/news/data/model/news_package_model.dart';
-import 'package:redescomunicacionais/app/modules/mesh/security/model/public_key_package.dart';
-import 'package:redescomunicacionais/app/modules/mesh/security/package_service.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/model/public_key_package.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/package_service.dart';
 import 'package:redescomunicacionais/app/modules/news/data/model/news_model.dart';
 import 'package:redescomunicacionais/app/modules/news/data/provider/news_provider.dart';
 import 'package:redescomunicacionais/app/modules/user/data/model/user_model.dart';
@@ -54,7 +54,7 @@ class NewsRepository {
     );
   }
 
-  // Pacotes de retransmissão da mesh (assinatura não verificada)
+  // Pacotes de retransmissão da DTN (assinatura não verificada)
   Future<void> saveRelayPackage(NewsPackageModel package) =>
       newsProvider.saveRelayPackage(package);
 
@@ -90,4 +90,8 @@ class NewsRepository {
 
   Future<void> savePublicKeyPackage(PublicKeyPackage package) async {
     return await newsProvider.savePublicKeyPackage(package);}
+
+  // Baixa o pacote de chaves da API (validado) para o Hive, se for mais novo
+  Future<void> refreshPublicKeysPackage() =>
+      newsProvider.refreshPublicKeysPackage();
 }

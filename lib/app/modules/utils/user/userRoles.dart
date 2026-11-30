@@ -7,6 +7,9 @@ class UserRoles {
   static const String user = 'user';
   static const String guest = 'guest';
 
+  // Só editor e admin têm chave de assinatura (o backend confere de novo)
+  static bool canSign(String? role) => role == admin || role == editor;
+
   // Nome do papel no idioma atual
   static String label(String? role) {
     switch (role) {

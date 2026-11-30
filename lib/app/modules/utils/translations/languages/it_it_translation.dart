@@ -43,22 +43,68 @@ final Map<String, String> itItTranslation = {
   LocaleKeys.communicationCenter: 'Centro di comunicazione',
   LocaleKeys.connections: 'Connessioni',
   LocaleKeys.about: 'Informazioni',
-  LocaleKeys.meshConsoleMenu:
-      'Console Mesh (test)',
-  LocaleKeys.meshConsoleIntroTitle:
-      'Che cos\'è la Console Mesh?',
-  LocaleKeys.meshConsoleIntroMessage:
+  LocaleKeys.dtnConsoleMenu:
+      'Scambio tra telefoni (test)',
+  LocaleKeys.dtnConsoleIntroTitle:
+      'Che cos\'è lo scambio tra telefoni?',
+  LocaleKeys.dtnConsoleIntroMessage:
       'È uno strumento di test che mostra come le notizie passano da un telefono all\'altro, anche senza internet.',
-  LocaleKeys.meshConsoleIntroShare:
-      'I telefoni vicini si scambiano notizie usando Bluetooth e Wi-Fi, senza bisogno di internet. Lo chiamiamo "rete mesh".',
-  LocaleKeys.meshConsoleIntroRadar:
-      'Nella console puoi attivare e disattivare questo scambio e seguire, in tempo reale, tutto ciò che viene inviato e ricevuto.',
-  LocaleKeys.meshConsoleIntroSafe:
+  LocaleKeys.dtnConsoleIntroShare:
+      'I telefoni vicini si scambiano notizie usando Bluetooth e Wi-Fi, senza bisogno di internet. Ogni telefono conserva le notizie e le passa ai prossimi che incontra.',
+  LocaleKeys.dtnConsoleIntroRadar:
+      'In questa schermata attivi e disattivi questo scambio e segui, in tempo reale, le notizie che entrano ed escono dal tuo telefono.',
+  LocaleKeys.dtnConsoleIntroSafe:
       'Viene usata dal team del progetto per i test. Usala senza paura: non cancella i tuoi articoli.',
   LocaleKeys.openConsole:
       'Apri console',
   LocaleKeys.notNow:
       'Non ora',
+  LocaleKeys.dtnPanelTitle: 'Scambio tra telefoni',
+  LocaleKeys.dtnHowItWorks: 'Come funziona',
+  LocaleKeys.dtnTechnicalDetails: 'Dettagli tecnici',
+  LocaleKeys.dtnStatusOff: 'Lo scambio è disattivato',
+  LocaleKeys.dtnStatusOffHint:
+      'Attivalo per scambiare notizie con chi è vicino, anche senza internet.',
+  LocaleKeys.dtnStatusSearching: 'Ricerca di telefoni vicini…',
+  LocaleKeys.dtnStatusOnHint:
+      'Tieni l\'app aperta e resta vicino ad altre persone che usano l\'app.',
+  LocaleKeys.dtnStatusConnected: 'Connesso a @count telefono/i vicino/i',
+  LocaleKeys.dtnTurnOn: 'Attiva lo scambio',
+  LocaleKeys.dtnTurnOff: 'Disattiva lo scambio',
+  LocaleKeys.dtnNotSupported:
+      'Lo scambio tra telefoni funziona solo sui telefoni Android.',
+  LocaleKeys.dtnToday: 'Oggi',
+  LocaleKeys.dtnStatReceived: 'Ricevute',
+  LocaleKeys.dtnStatSent: 'Inviate',
+  LocaleKeys.dtnStatDevices: 'Telefoni',
+  LocaleKeys.dtnStatRelayed: 'Da inoltrare',
+  LocaleKeys.dtnTransferIncoming: 'Ricezione di una notizia… @percent%',
+  LocaleKeys.dtnTransferOutgoing: 'Invio di "@title"… @percent%',
+  LocaleKeys.dtnTransferOutgoingUntitled: 'Invio di una notizia… @percent%',
+  LocaleKeys.dtnActivityTitle: 'Cosa è successo',
+  LocaleKeys.dtnActivityEmpty:
+      'Attiva lo scambio e avvicinati ad altre persone con l\'app. Tutto ciò che succede appare qui.',
+  LocaleKeys.dtnNearbyDevice: 'Telefono vicino @number',
+  LocaleKeys.dtnEventStarted: 'Hai attivato lo scambio tra telefoni.',
+  LocaleKeys.dtnEventStopped: 'Hai disattivato lo scambio tra telefoni.',
+  LocaleKeys.dtnEventPermissionDenied:
+      'Lo scambio ha bisogno dei permessi di Bluetooth e posizione per funzionare.',
+  LocaleKeys.dtnEventDeviceFound: '@device è stato trovato nelle vicinanze.',
+  LocaleKeys.dtnEventConnected: 'Connesso con @device.',
+  LocaleKeys.dtnEventDisconnected: '@device si è allontanato.',
+  LocaleKeys.dtnEventNewsReceived: 'Hai ricevuto "@title" da @device.',
+  LocaleKeys.dtnEventNewsReceivedUntitled:
+      'Hai ricevuto una notizia da @device.',
+  LocaleKeys.dtnEventNewsRelayed:
+      'È arrivata da @device una notizia non ancora confermata. Non appare nell\'app, ma verrà inoltrata.',
+  LocaleKeys.dtnEventNewsSent: 'Hai inviato "@title" a @device.',
+  LocaleKeys.dtnEventNewsSentUntitled:
+      'Hai inoltrato una notizia a @device.',
+  LocaleKeys.dtnEventKeysUpdated:
+      'Le firme conosciute sono state aggiornate con l\'aiuto di @device.',
+  LocaleKeys.dtnEventError:
+      'Non è stato possibile attivare lo scambio. Riprova.',
+  LocaleKeys.dtnNewsNotFound: 'Questa notizia non è più su questo telefono.',
   LocaleKeys.chooseYourCity:
       'Scegli la tua città',
   LocaleKeys.chooseYourCitySubtitle:
@@ -250,7 +296,54 @@ final Map<String, String> itItTranslation = {
       'Salvato sul dispositivo. Verrà inviato quando ci sarà internet.',
   LocaleKeys.newsNotEditable: 'Questo articolo non può essere modificato.',
   LocaleKeys.signatureNotActive:
-      'Connettiti a internet una volta per attivare la tua firma.',
+      'La tua firma non è attiva su questo dispositivo. Attivala nel Centro notizie.',
+  LocaleKeys.signatureNotActiveTitle: 'La tua firma non è ancora attiva',
+  LocaleKeys.signatureMissingMessage:
+      'Per inviare, approvare o rifiutare articoli, attiva la tua firma digitale su questo dispositivo. Basta farlo una volta.',
+  LocaleKeys.signatureRemovedTitle:
+      'La firma di questo dispositivo è stata rimossa',
+  LocaleKeys.signatureRemovedMessage:
+      'Questo dispositivo è uscito dall\'elenco dei dispositivi che firmano per te. Riattivala se vuoi tornare a firmare da qui.',
+  LocaleKeys.signatureLimitTitle:
+      'Hai già @max dispositivi con firma',
+  LocaleKeys.signatureLimitMessage:
+      'Per firmare da questo dispositivo, rimuovi dall\'elenco uno che non usi più.',
+  LocaleKeys.signatureOfflineMessage:
+      'Connettiti a internet per attivare la tua firma. Nel frattempo puoi salvare bozze.',
+  LocaleKeys.activateSignature: 'Attiva firma',
+  LocaleKeys.signatureActivated: 'Firma attivata su questo dispositivo!',
+  LocaleKeys.signatureActivationError:
+      'Non è stato possibile attivare la firma ora. Riprova tra qualche istante.',
+  LocaleKeys.signingDevicesTitle: 'Dispositivi con firma',
+  LocaleKeys.viewSigningDevices: 'Vedi dispositivi',
+  LocaleKeys.signingDevicesProfileInfo:
+      'Guarda quali dispositivi firmano articoli per te e rimuovi quelli che non usi più.',
+  LocaleKeys.signingDevicesOwnIntro:
+      'Fino a @max dispositivi possono firmare articoli per te. Rimuovi quelli che non usi più o che hai perso.',
+  LocaleKeys.signingDevicesAdminIntro:
+      'Dispositivi che firmano articoli per @email.',
+  LocaleKeys.thisDevice: 'Questo dispositivo',
+  LocaleKeys.legacyDeviceName: 'Dispositivo con una versione vecchia dell\'app',
+  LocaleKeys.deviceActivatedOn: 'Attivato il @date',
+  LocaleKeys.removeDevice: 'Rimuovi dispositivo',
+  LocaleKeys.removeDeviceConfirmTitle: 'Rimuovere questo dispositivo?',
+  LocaleKeys.removeDeviceConfirmMessage:
+      'Smetterà di firmare articoli. Gli articoli che ha già firmato restano validi.',
+  LocaleKeys.deviceRemovedSuccess: 'Dispositivo rimosso.',
+  LocaleKeys.deviceRemoveError:
+      'Non è stato possibile rimuovere il dispositivo ora.',
+  LocaleKeys.signingDevicesLoadError:
+      'Non è stato possibile caricare i dispositivi. Controlla internet e riprova.',
+  LocaleKeys.noSigningDevices: 'Nessun dispositivo con firma.',
+  LocaleKeys.tryAgain: 'Riprova',
+  LocaleKeys.keysPackageUpdatedAt:
+      'Chiavi di firma aggiornate il @date',
+  LocaleKeys.keysPackageMissing:
+      'Questo dispositivo non ha ancora ricevuto le chiavi di firma.',
+  LocaleKeys.signatureFeatureUnavailable:
+      'Questa funzione non è ancora disponibile. Sarà attivata a breve.',
+  LocaleKeys.signatureUnavailableMessage:
+      'L\'attivazione della firma non è ancora disponibile. Sarà attivata a breve. Nel frattempo puoi salvare bozze.',
   LocaleKeys.draftCopyHint:
       'Questo articolo è già stato inviato. "Salva bozza" conserva una copia solo su questo dispositivo; la versione inviata cambia solo quando la invii per la revisione.',
   LocaleKeys.newsSentForReview: 'Articolo inviato per la revisione con successo!',

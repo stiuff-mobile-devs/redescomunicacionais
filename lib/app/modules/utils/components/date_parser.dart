@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-// Leitura e escrita de datas usadas pelos models (Firestore, Hive e mesh)
+// Leitura e escrita de datas usadas pelos models (Firestore, Hive e DTN)
 class DateParser {
   DateParser._();
 
-  // Interpretador Híbrido: Firestore, Dart e JSON/Mesh
+  // Interpretador Híbrido: Firestore, Dart e JSON/DTN
   static DateTime? parse(dynamic value) {
     if (value == null) return null;
     if (value is Timestamp) return value.toDate();

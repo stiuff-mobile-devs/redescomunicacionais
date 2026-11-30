@@ -1,7 +1,7 @@
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
 
 // Categorias das matérias.
-// O valor gravado na matéria (Hive, Firebase, mesh e assinatura) é sempre o
+// O valor gravado na matéria (Hive, Firebase, DTN e assinatura) é sempre o
 // texto em português; para exibir, use NewsLabels.category().
 class Categories {
   static const List<String> all = [

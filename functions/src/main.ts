@@ -12,3 +12,5 @@ export * from "./controller/health-check";
 export * from "./controller/public-key.controller";
 export * from "./controller/news.controller";
 export * from "./controller/user.controller";
+
+//export * from "./controller/news-archive.controller";

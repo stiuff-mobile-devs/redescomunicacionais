@@ -35,16 +35,29 @@ class PublicKeyPackage extends HiveObject {
   }
 
   /// Chaves de um e-mail, da atual [0] para as mais antigas. Vazia se não houver.
-  List<String> keysByEmail(String email) => publicKeys[email] ?? const [];
+  /// Procura o e-mail exato e, se não achar, ignora maiúsculas/minúsculas e
+  /// espaços (o mesmo e-mail pode chegar com caixa diferente).
+  List<String> keysByEmail(String email) {
+    final List<String>? exact = publicKeys[email];
+    if (exact != null) return exact;
+
+    final String normalized = email.trim().toLowerCase();
+    for (final entry in publicKeys.entries) {
+      if (entry.key.trim().toLowerCase() == normalized) return entry.value;
+    }
+    return const [];
+  }
 
   // ==========================================
-  // SERIALIZAÇÃO PARA A REDE MESH (Usa String ISO-8601)
+  // SERIALIZAÇÃO PARA A DTN (String ISO-8601 em UTC, igual ao texto assinado:
+  // o Hive devolve a data em horário local, e sem o "Z" um aparelho em outro
+  // fuso entenderia outra hora)
   // ==========================================
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = {
       'publicKeys': publicKeys,
       'sender': sender,
-      'timestamp': timestamp.toIso8601String(),
+      'timestamp': DateParser.toJsIso(timestamp),
       'signature': signature,
     };
 

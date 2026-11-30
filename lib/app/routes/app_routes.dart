@@ -15,4 +15,8 @@ abstract class Routes {
   static const USER = '/user';
   static const NEWSCENTER = '/newscenter';
   static const CONNECTIONS = '/connections';
+  // Aparelhos com assinatura; {'email': e-mail} para o admin ver outra conta
+  static const SIGNING_DEVICES = '/signing-devices';
+  // Painel da troca entre aparelhos (DTN)
+  static const DTN_PANEL = '/dtn-panel';
 }

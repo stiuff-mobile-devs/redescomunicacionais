@@ -223,7 +223,7 @@ class NewsModel {
     return data;
   }
 
-  // Leitura tolerante (Firestore e mesh):
+  // Leitura tolerante (Firestore e DTN):
   // - campo obrigatório ausente ou com tipo errado → FormatException, e quem
   //   chama descarta só esta matéria (inventar um valor mudaria o texto assinado);
   // - campo opcional com tipo errado → null; listas mantêm só os itens de texto;

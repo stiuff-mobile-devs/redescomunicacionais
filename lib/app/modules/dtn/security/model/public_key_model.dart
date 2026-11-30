@@ -59,7 +59,7 @@ class PublicKeyModel extends HiveObject {
   }
 
   // ==========================================
-  // SERIALIZAÇÃO PARA A REDE MESH (Usa String ISO-8601)
+  // SERIALIZAÇÃO PARA A DTN (Usa String ISO-8601)
   // ==========================================
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = {
@@ -68,13 +68,14 @@ class PublicKeyModel extends HiveObject {
       'publicKey': publicKey,
       'oldPublicKeys': oldPublicKeys,
       'cities': cities,
-      // Converte datas nativas para texto ISO-8601 para segurança no jsonEncode
-      'createdAt': createdAt?.toIso8601String(),
-      'lastUpdated': lastUpdated?.toIso8601String(),
+      // Datas em ISO-8601 UTC (com "Z"), iguais em qualquer fuso
+      'createdAt': createdAt == null ? null : DateParser.toJsIso(createdAt!),
+      'lastUpdated':
+          lastUpdated == null ? null : DateParser.toJsIso(lastUpdated!),
       'revocationInfo': revocationInfo?.toJson(),
     };
 
-    // Remove campos nulos para economizar largura de banda na rede Mesh
+    // Remove campos nulos para economizar largura de banda na DTN
     data.removeWhere((key, value) => value == null);
 
     return data;
@@ -155,12 +156,12 @@ class RevocationInfo extends HiveObject {
   }
 
   // ==========================================
-  // SERIALIZAÇÃO PARA A REDE MESH (Usa String ISO-8601)
+  // SERIALIZAÇÃO PARA A DTN (Usa String ISO-8601)
   // ==========================================
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = {
       'isRevoked': isRevoked,
-      'revokedAt': revokedAt?.toIso8601String(),
+      'revokedAt': revokedAt == null ? null : DateParser.toJsIso(revokedAt!),
       'revokedBy': revokedBy,
       'revocationReason': revocationReason,
     };

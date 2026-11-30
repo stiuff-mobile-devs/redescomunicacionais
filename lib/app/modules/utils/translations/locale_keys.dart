@@ -59,23 +59,70 @@ abstract class LocaleKeys {
   static const communicationCenter = 'Central de comunicação';
   static const connections = 'Conexões';
   static const about = 'Sobre';
-  // Console Mesh (aviso antes de abrir) e seletor de cidades
-  static const meshConsoleMenu =
-      'Console Mesh (testes)';
-  static const meshConsoleIntroTitle =
-      'O que é o Console Mesh?';
-  static const meshConsoleIntroMessage =
+  // Console da troca entre aparelhos (DTN; aviso antes de abrir) e seletor de cidades
+  static const dtnConsoleMenu =
+      'Troca entre aparelhos (testes)';
+  static const dtnConsoleIntroTitle =
+      'O que é a troca entre aparelhos?';
+  static const dtnConsoleIntroMessage =
       'É uma ferramenta de testes que mostra como as notícias passam de um celular para outro, mesmo sem internet.';
-  static const meshConsoleIntroShare =
-      'Celulares que estão perto trocam notícias entre si usando Bluetooth e Wi-Fi, sem precisar de internet. Chamamos isso de "rede mesh".';
-  static const meshConsoleIntroRadar =
-      'No console você liga e desliga essa troca e acompanha, na hora, tudo o que está sendo enviado e recebido.';
-  static const meshConsoleIntroSafe =
+  static const dtnConsoleIntroShare =
+      'Celulares que estão perto trocam notícias entre si usando Bluetooth e Wi-Fi, sem precisar de internet. Cada celular guarda as notícias e as repassa para os próximos que encontrar.';
+  static const dtnConsoleIntroRadar =
+      'Nesta tela você liga e desliga essa troca e acompanha, na hora, as notícias que chegam e saem do seu celular.';
+  static const dtnConsoleIntroSafe =
       'É usado pela equipe do projeto para testes. Pode usar sem medo: ele não apaga as suas matérias.';
   static const openConsole =
       'Abrir console';
   static const notNow =
       'Agora não';
+  // Painel da troca entre aparelhos (DTN) para o usuário comum
+  static const dtnPanelTitle = 'Troca entre aparelhos';
+  static const dtnHowItWorks = 'Como funciona';
+  static const dtnTechnicalDetails = 'Detalhes técnicos';
+  static const dtnStatusOff = 'A troca está desligada';
+  static const dtnStatusOffHint =
+      'Ligue para trocar notícias com quem está perto, mesmo sem internet.';
+  static const dtnStatusSearching = 'Procurando aparelhos por perto…';
+  static const dtnStatusOnHint =
+      'Deixe o app aberto e fique perto de outras pessoas que usam o app.';
+  static const dtnStatusConnected = 'Conectado a @count aparelho(s) por perto';
+  static const dtnTurnOn = 'Ligar a troca';
+  static const dtnTurnOff = 'Desligar a troca';
+  static const dtnNotSupported =
+      'A troca entre aparelhos só funciona em celulares Android.';
+  static const dtnToday = 'Hoje';
+  static const dtnStatReceived = 'Recebidas';
+  static const dtnStatSent = 'Enviadas';
+  static const dtnStatDevices = 'Aparelhos';
+  static const dtnStatRelayed = 'Para repassar';
+  static const dtnTransferIncoming = 'Recebendo uma notícia… @percent%';
+  static const dtnTransferOutgoing = 'Enviando "@title"… @percent%';
+  static const dtnTransferOutgoingUntitled = 'Enviando uma notícia… @percent%';
+  static const dtnActivityTitle = 'O que aconteceu';
+  static const dtnActivityEmpty =
+      'Ligue a troca e aproxime-se de outras pessoas com o app. Tudo o que acontecer aparece aqui.';
+  static const dtnNearbyDevice = 'Aparelho próximo @number';
+  static const dtnEventStarted = 'Você ligou a troca entre aparelhos.';
+  static const dtnEventStopped = 'Você desligou a troca entre aparelhos.';
+  static const dtnEventPermissionDenied =
+      'A troca precisa das permissões de Bluetooth e localização para funcionar.';
+  static const dtnEventDeviceFound = '@device foi encontrado por perto.';
+  static const dtnEventConnected = 'Conectou com @device.';
+  static const dtnEventDisconnected = '@device se afastou.';
+  static const dtnEventNewsReceived = 'Você recebeu "@title" de @device.';
+  static const dtnEventNewsReceivedUntitled =
+      'Você recebeu uma notícia de @device.';
+  static const dtnEventNewsRelayed =
+      'Uma notícia ainda não confirmada chegou de @device. Ela não aparece no app, mas será repassada.';
+  static const dtnEventNewsSent = 'Você enviou "@title" para @device.';
+  static const dtnEventNewsSentUntitled =
+      'Você repassou uma notícia para @device.';
+  static const dtnEventKeysUpdated =
+      'As assinaturas conhecidas foram atualizadas com a ajuda de @device.';
+  static const dtnEventError =
+      'Não foi possível ligar a troca. Tente de novo.';
+  static const dtnNewsNotFound = 'Esta notícia não está mais neste aparelho.';
   static const chooseYourCity =
       'Escolha sua cidade';
   static const chooseYourCitySubtitle =
@@ -286,7 +333,58 @@ abstract class LocaleKeys {
       'Salvo no aparelho. Será enviado quando houver internet.';
   static const newsNotEditable = 'Esta matéria não pode ser editada.';
   static const signatureNotActive =
-      'Conecte-se à internet uma vez para ativar sua assinatura.';
+      'Sua assinatura não está ativa neste aparelho. Ative-a na Central da matéria.';
+  // Aviso de assinatura na central da matéria (só editor/admin)
+  static const signatureNotActiveTitle = 'Sua assinatura ainda não está ativa';
+  static const signatureMissingMessage =
+      'Para enviar, aprovar ou rejeitar matérias, ative sua assinatura digital neste aparelho. Só precisa ser feito uma vez.';
+  static const signatureRemovedTitle =
+      'A assinatura deste aparelho foi removida';
+  static const signatureRemovedMessage =
+      'Este aparelho saiu da lista de aparelhos que assinam por você. Ative de novo se quiser voltar a assinar por ele.';
+  static const signatureLimitTitle =
+      'Você já tem @max aparelhos com assinatura';
+  static const signatureLimitMessage =
+      'Para assinar por este aparelho, remova da lista um aparelho que você não usa mais.';
+  static const signatureOfflineMessage =
+      'Conecte-se à internet para ativar sua assinatura. Enquanto isso, você pode salvar rascunhos.';
+  static const activateSignature = 'Ativar assinatura';
+  static const signatureActivated = 'Assinatura ativada neste aparelho!';
+  static const signatureActivationError =
+      'Não foi possível ativar a assinatura agora. Tente de novo em instantes.';
+  // Aparelhos com assinatura (central da matéria e admin)
+  static const signingDevicesTitle = 'Aparelhos com assinatura';
+  static const viewSigningDevices = 'Ver aparelhos';
+  static const signingDevicesProfileInfo =
+      'Veja quais aparelhos assinam matérias por você e remova os que não usa mais.';
+  static const signingDevicesOwnIntro =
+      'Até @max aparelhos podem assinar matérias por você. Remova os que você não usa mais ou perdeu.';
+  static const signingDevicesAdminIntro =
+      'Aparelhos que assinam matérias por @email.';
+  static const thisDevice = 'Este aparelho';
+  static const legacyDeviceName = 'Aparelho com versão antiga do app';
+  static const deviceActivatedOn = 'Ativado em @date';
+  static const removeDevice = 'Remover aparelho';
+  static const removeDeviceConfirmTitle = 'Remover este aparelho?';
+  static const removeDeviceConfirmMessage =
+      'Ele deixará de assinar matérias. As matérias que ele já assinou continuam valendo.';
+  static const deviceRemovedSuccess = 'Aparelho removido.';
+  static const deviceRemoveError =
+      'Não foi possível remover o aparelho agora.';
+  static const signingDevicesLoadError =
+      'Não foi possível carregar os aparelhos. Verifique a internet e tente de novo.';
+  static const noSigningDevices = 'Nenhum aparelho com assinatura.';
+  static const tryAgain = 'Tentar de novo';
+  // Data do pacote de chaves guardado no aparelho
+  static const keysPackageUpdatedAt =
+      'Chaves de assinatura atualizadas em @date';
+  static const keysPackageMissing =
+      'Este aparelho ainda não recebeu as chaves de assinatura.';
+  // Function de assinatura ainda não publicada (diferente de sem internet)
+  static const signatureFeatureUnavailable =
+      'Este recurso ainda não está disponível. Ele será liberado em breve.';
+  static const signatureUnavailableMessage =
+      'A ativação da assinatura ainda não está disponível. Ela será liberada em breve. Enquanto isso, você pode salvar rascunhos.';
   static const draftCopyHint =
       'Esta matéria já foi enviada. "Salvar rascunho" guarda uma cópia só neste aparelho; a versão enviada só muda quando você enviar para revisão.';
   static const newsSentForReview = 'Matéria enviada para análise com sucesso!';
@@ -387,7 +485,7 @@ abstract class LocaleKeys {
 
   // ===========================================================================
   // CATEGORIAS E TIPOS
-  // Estes valores SÃO os dados gravados nas matérias (Hive, Firebase, mesh e
+  // Estes valores SÃO os dados gravados nas matérias (Hive, Firebase, DTN e
   // assinatura). NÃO altere o texto daqui: para mudar o que aparece em
   // português, altere só o valor no pt_br_translation.dart.
   // ===========================================================================

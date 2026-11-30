@@ -1,40 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:redescomunicacionais/app/modules/mesh/transport/ui/console_page.dart';
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
+import 'package:redescomunicacionais/app/routes/app_routes.dart';
 
-// Aviso mostrado antes de abrir o Console Mesh (aberto pelo menu lateral).
-// Explica em linguagem simples o que é a ferramenta de testes da rede mesh.
-class MeshConsoleIntro {
-  MeshConsoleIntro._();
+// Explicação em linguagem simples da troca entre aparelhos (DTN).
+// - open(): aviso antes de abrir o painel (menu lateral);
+// - showHowItWorks(): a mesma explicação, aberta pelo painel ("Como funciona").
+class DtnConsoleIntro {
+  DtnConsoleIntro._();
 
-  static Future<void> open() async {
-    final bool? openConsole = await AppPopups.sheet<bool>(
-      title: LocaleKeys.meshConsoleIntroTitle.tr,
-      message: LocaleKeys.meshConsoleIntroMessage.tr,
-      icon: Icons.hub_rounded,
-      child: Column(
+  static Widget _topics() => Column(
         children: [
           _Topic(
             icon: Icons.share_rounded,
             color: Colors.lightBlue,
-            text: LocaleKeys.meshConsoleIntroShare.tr,
+            text: LocaleKeys.dtnConsoleIntroShare.tr,
           ),
           const SizedBox(height: 12),
           _Topic(
             icon: Icons.radar_rounded,
             color: Colors.green,
-            text: LocaleKeys.meshConsoleIntroRadar.tr,
+            text: LocaleKeys.dtnConsoleIntroRadar.tr,
           ),
           const SizedBox(height: 12),
           _Topic(
             icon: Icons.science_outlined,
             color: Colors.amber.shade700,
-            text: LocaleKeys.meshConsoleIntroSafe.tr,
+            text: LocaleKeys.dtnConsoleIntroSafe.tr,
           ),
         ],
-      ),
+      );
+
+  static Future<void> open() async {
+    final bool? openPanel = await AppPopups.sheet<bool>(
+      title: LocaleKeys.dtnConsoleIntroTitle.tr,
+      message: LocaleKeys.dtnConsoleIntroMessage.tr,
+      icon: Icons.hub_rounded,
+      child: _topics(),
       actions: (ctx) => [
         AppSheetButton.primary(
           label: LocaleKeys.openConsole.tr,
@@ -47,9 +50,24 @@ class MeshConsoleIntro {
       ],
     );
 
-    if (openConsole == true) {
-      Get.to(() => const ConsolePage());
+    if (openPanel == true) {
+      Get.toNamed(Routes.DTN_PANEL);
     }
+  }
+
+  static Future<void> showHowItWorks() async {
+    await AppPopups.sheet<void>(
+      title: LocaleKeys.dtnConsoleIntroTitle.tr,
+      message: LocaleKeys.dtnConsoleIntroMessage.tr,
+      icon: Icons.hub_rounded,
+      child: _topics(),
+      actions: (ctx) => [
+        AppSheetButton.primary(
+          label: LocaleKeys.gotIt.tr,
+          onPressed: () => Navigator.of(ctx).pop(),
+        ),
+      ],
+    );
   }
 }
 

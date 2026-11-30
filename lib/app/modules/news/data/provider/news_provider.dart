@@ -2,8 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
-import 'package:redescomunicacionais/app/modules/mesh/security/model/public_key_package.dart';
-import 'package:redescomunicacionais/app/modules/mesh/security/package_service.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/model/public_key_package.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/package_service.dart';
 import 'package:redescomunicacionais/app/modules/news/data/model/news_model.dart';
 import 'package:redescomunicacionais/app/modules/news/data/model/news_package_model.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_states.dart';
@@ -20,7 +20,7 @@ class NewsProvider {
   final String publicKeyPackageKey = "publicKeyPackage";
   final String publicKeyPackagePath = "public_key_packages";
   final String collectionPackageNews = "news_packages";
-  // Pacotes recebidos pela mesh sem assinatura válida: só retransmitidos,
+  // Pacotes recebidos pela DTN sem assinatura válida: só retransmitidos,
   // nunca exibidos nem enviados à API
   final String collectionRelayPackages = "news_relay_packages";
 
@@ -228,7 +228,7 @@ class NewsProvider {
     }
   }
 
-  // Soft delete (o status precisa se propagar pela mesh)
+  // Soft delete (o status precisa se propagar pela DTN)
   Future<void> hideNews(String newsId, String status, String userEmail) async {
     final DateTime now = DateTime.now();
 
@@ -318,7 +318,7 @@ class NewsProvider {
   }
 
   //-----------------------------------------
-  // Pacotes de retransmissão (mesh)
+  // Pacotes de retransmissão (DTN)
   //-----------------------------------------
 
   Future<void> saveRelayPackage(NewsPackageModel package) async {
@@ -343,6 +343,9 @@ class NewsProvider {
   //-----------------------------------------
 
   // Busca o pacote de chaves na API, valida e salva no Hive se for mais novo.
+  // Usado na sincronização e logo após ativar a assinatura neste aparelho.
+  Future<void> refreshPublicKeysPackage() => _syncPublicKeysPackage();
+
   Future<void> _syncPublicKeysPackage() async {
     try {
       final PublicKeyPackage? apiPackage = await offlinePackageService

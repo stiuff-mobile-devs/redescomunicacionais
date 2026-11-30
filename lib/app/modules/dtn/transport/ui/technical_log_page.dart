@@ -1,19 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:redescomunicacionais/app/modules/dashboard/controller/home_controller.dart';
-import 'package:redescomunicacionais/app/modules/mesh/transport/nearby_service.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/model/public_key_package.dart';
+import 'package:redescomunicacionais/app/modules/dtn/transport/nearby_service.dart';
+import 'package:redescomunicacionais/app/modules/news/data/repository/news_repository.dart';
+import 'package:redescomunicacionais/app/modules/utils/translations/app_translations.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
 
-class ConsolePage extends GetView<HomeController> {
-  const ConsolePage({super.key});
+// "Detalhes técnicos" da troca entre aparelhos: log bruto (debugPrint) para a
+// equipe de testes. Tela de desenvolvedor: textos fixos, sem tradução.
+// O painel do usuário é o DtnPanelPage.
+class DtnTechnicalLogPage extends StatelessWidget {
+  const DtnTechnicalLogPage({super.key});
 
   // === VARIÁVEIS ESTÁTICAS PARA MANTER OS LOGS MESMO SAINDO DA TELA ===
   static final RxList<String> _consoleLogs = <String>[].obs;
   static bool _isLogIntercepted = false;
 
-  void _setupInterceptor() {
+  // Liga a captura do debugPrint (chamado ao abrir o painel, para os
+  // detalhes técnicos já terem o histórico)
+  static void startLogCapture() {
     // Intercepta o debugPrint global apenas uma vez
     if (!_isLogIntercepted) {
       _isLogIntercepted = true;
@@ -27,17 +34,17 @@ class ConsolePage extends GetView<HomeController> {
         
         originalDebugPrint(message, wrapWidth: wrapWidth);
       };
-      debugPrint("Console Visual Iniciado. Aguardando eventos da Rede Mesh...");
+      debugPrint("Console Visual Iniciado. Aguardando eventos da DTN...");
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    _setupInterceptor();
+    startLogCapture();
     final isLight = Get.find<ThemeController>().isLight;
 
     return Scaffold(
-      appBar: AppBars.build(title: 'Console Mesh (Nearby)'),
+      appBar: AppBars.build(title: 'Detalhes técnicos (DTN)'),
       backgroundColor: isLight ? Colors.grey.shade100 : Colors.black,
       body: SafeArea(
         child: Padding(
@@ -54,7 +61,7 @@ class ConsolePage extends GetView<HomeController> {
                     onPressed: () async {
                       try {
                         final nearbyService = Get.find<NearbyService>();
-                        await nearbyService.startEpidemicMesh('Celular_Teste_${DateTime.now().second}');
+                        await nearbyService.startEpidemicRouting();
                       } catch (e) {
                         debugPrint("Erro ao buscar NearbyService: $e");
                       }
@@ -71,7 +78,7 @@ class ConsolePage extends GetView<HomeController> {
                       try {
                         final nearbyService = Get.find<NearbyService>();
                         await nearbyService.stopAll();
-                        debugPrint("Malha Epidêmica Parada Manualmente.");
+                        debugPrint("Troca entre aparelhos parada manualmente.");
                       } catch (e) {
                         debugPrint("Erro: $e");
                       }
@@ -89,6 +96,20 @@ class ConsolePage extends GetView<HomeController> {
                     label: const Text('Limpar Logs'),
                   )
                 ],
+              ),
+              // Data do pacote de chaves deste aparelho (texto de dev)
+              const SizedBox(height: 8),
+              FutureBuilder<PublicKeyPackage?>(
+                future: NewsRepository().getPublicKeyPackage(),
+                builder: (context, snapshot) {
+                  final DateTime? date = snapshot.data?.timestamp;
+                  return Text(
+                    date == null
+                        ? 'Pacote de chaves: nenhum'
+                        : 'Pacote de chaves: ${AppTranslation.formatDateTime(date)}',
+                    style: const TextStyle(fontSize: 12),
+                  );
+                },
               ),
               // Nearby Connections só existe no Android
               if (!Get.find<NearbyService>().isSupported) ...[

@@ -1,4 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:uuid/uuid.dart';
 
 // Cofre do sistema para a chave privada. Uma chave por conta (o e-mail entra
 // no nome), para que outra pessoa no mesmo aparelho não assine com a chave
@@ -11,6 +12,19 @@ class KeyStorageService {
 
   // Nome antigo (uma chave só por aparelho): lido apenas para migração
   static const String _legacyAlias = _aliasPrefix;
+
+  // Identificador deste aparelho na lista de aparelhos que assinam (não é
+  // segredo; fica no cofre para sumir junto com as chaves ao limpar o app)
+  static const String _deviceIdAlias = 'neighbor_news_device_id';
+
+  // Id do aparelho; cria um na primeira vez
+  Future<String> getOrCreateDeviceId() async {
+    final String? existing = await _storage.read(key: _deviceIdAlias);
+    if (existing != null && existing.isNotEmpty) return existing;
+    final String created = const Uuid().v4();
+    await _storage.write(key: _deviceIdAlias, value: created);
+    return created;
+  }
 
   String _aliasFor(String email) => '${_aliasPrefix}_${email.trim().toLowerCase()}';
 

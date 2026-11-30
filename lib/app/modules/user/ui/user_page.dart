@@ -10,6 +10,7 @@ import 'package:redescomunicacionais/app/modules/utils/widgets/blinking_loading_
 import 'package:redescomunicacionais/app/modules/utils/widgets/city_selector_widget.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/user_avatar.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
+import 'package:redescomunicacionais/app/routes/app_routes.dart';
 
 class UserPage extends StatefulWidget {
   const UserPage({super.key});
@@ -315,6 +316,36 @@ class _UserPageState extends State {
     );
   }
 
+  // Aparelhos que assinam matérias por esta conta (editor/admin)
+  Widget _buildSigningDevicesCard(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return _buildSectionCard(
+      context: context,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildSectionTitle(
+              context, Icons.devices_rounded, LocaleKeys.signingDevicesTitle.tr),
+          const SizedBox(height: 4),
+          Text(
+            LocaleKeys.signingDevicesProfileInfo.tr,
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Get.toNamed(Routes.SIGNING_DEVICES),
+              icon: const Icon(Icons.chevron_right_rounded),
+              label: Text(LocaleKeys.viewSigningDevices.tr),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDangerZoneCard(BuildContext context) {
     final theme = Theme.of(context);
 
@@ -400,6 +431,10 @@ class _UserPageState extends State {
                   if (canOperateCities) ...[
                     const SizedBox(height: 16),
                     _buildOperationCitiesCard(context, user),
+                  ],
+                  if (UserRoles.canSign(user.role)) ...[
+                    const SizedBox(height: 16),
+                    _buildSigningDevicesCard(context),
                   ],
                   const SizedBox(height: 16),
                   _buildDangerZoneCard(context),

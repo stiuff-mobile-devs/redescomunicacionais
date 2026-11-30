@@ -7,7 +7,7 @@ import 'package:redescomunicacionais/app/modules/user/data/repository/user_repos
 import 'package:redescomunicacionais/app/modules/login/data/repository/login_repository.dart';
 import 'package:redescomunicacionais/app/modules/utils/user/userRoles.dart';
 import 'package:redescomunicacionais/app/routes/app_routes.dart';
-import 'package:redescomunicacionais/app/modules/mesh/security/signing_key_service.dart';
+import 'package:redescomunicacionais/app/modules/dtn/security/signing_key_service.dart';
 import 'package:redescomunicacionais/app/modules/utils/components/friendly_exception.dart';
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
@@ -62,50 +62,43 @@ class LoginController extends GetxController {
     });
   }
 
-  void loginMicrosoft() async {
+  Future<void> loginMicrosoft() async {
     try {
       await _repository.logoutGoogle();
       await _repository.logoutMicrosoft();
+      await _repository.signInMicrosoft();
       await _createKeys();
       Get.offAllNamed(Routes.HOME);
     } catch (e) {
       debugPrint("Erro de Login Microsoft: $e");
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (Get.context != null) {
-          AppPopups.error(LocaleKeys.loginMicrosoftError.tr);
-        }
-      });
+      await _showLoginError(e, LocaleKeys.loginMicrosoftError);
     }
   }
 
+  // Login silencioso ao abrir o app. Primeiro a sessão salva do Firebase
+  // (qualquer provedor: Google, Microsoft, Apple); sem sessão, tenta o Google.
   Future<void> tryLogin() async {
     try {
-      await _repository.trySignInGoogle().timeout(const Duration(seconds: 10),
+      await _silentSignIn().timeout(const Duration(seconds: 10),
           onTimeout: () =>
               throw Exception("Tempo esgotado para login silencioso"));
       await _createKeys();
     } catch (e) {
+      debugPrint("Login silencioso não concluído: $e");
       final user = await _userRepository.getCurrentUserFromHive();
       if (user.role == UserRoles.guest) {
         await loginAnonymous();
       }
     }
     Get.offAllNamed(Routes.HOME);
-
   }
 
-  Future<void> tryLoginMicrosoft() async {
+  Future<void> _silentSignIn() async {
     try {
-      await _repository.trySignInMicrosoft();
-      await _createKeys();
-    } catch (e) {
-      final user = await _userRepository.getCurrentUserFromHive();
-      if (user.role == UserRoles.guest) {
-        await loginAnonymous();
-      }
+      await _repository.trySignInFromSession();
+    } catch (_) {
+      await _repository.trySignInGoogle();
     }
-    Get.offAllNamed(Routes.HOME);
   }
 
   void logout() async {
@@ -136,8 +129,9 @@ class LoginController extends GetxController {
     Get.offAllNamed(Routes.HOME);
   }
 
-  // Garante a chave de assinatura da conta em segundo plano (não trava o login).
-  // Sem internet, a privada não é salva e o app tenta de novo quando ela voltar.
+  // Garante a chave de assinatura em segundo plano (não trava o login). Só
+  // editor/admin (cargo confirmado pela API) e só se a conta nunca teve chave;
+  // sem internet, tenta de novo quando ela voltar.
   Future<void> _createKeys() async {
     unawaited(SigningKeyService().ensureKeyForCurrentUser());
   }
