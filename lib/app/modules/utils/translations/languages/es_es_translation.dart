@@ -52,13 +52,59 @@ final Map<String, String> esEsTranslation = {
   LocaleKeys.dtnConsoleIntroShare:
       'Los celulares que están cerca intercambian noticias usando Bluetooth y Wi-Fi, sin necesidad de internet. Cada celular guarda las noticias y las pasa a los próximos que encuentre.',
   LocaleKeys.dtnConsoleIntroRadar:
-      'En la consola enciendes y apagas este intercambio y sigues, al instante, todo lo que se envía y se recibe.',
+      'En esta pantalla enciendes y apagas este intercambio y sigues, al instante, las noticias que entran y salen de tu celular.',
   LocaleKeys.dtnConsoleIntroSafe:
       'La usa el equipo del proyecto para hacer pruebas. Úsala sin miedo: no borra tus artículos.',
   LocaleKeys.openConsole:
       'Abrir consola',
   LocaleKeys.notNow:
       'Ahora no',
+  LocaleKeys.dtnPanelTitle: 'Intercambio entre celulares',
+  LocaleKeys.dtnHowItWorks: 'Cómo funciona',
+  LocaleKeys.dtnTechnicalDetails: 'Detalles técnicos',
+  LocaleKeys.dtnStatusOff: 'El intercambio está apagado',
+  LocaleKeys.dtnStatusOffHint:
+      'Enciéndelo para intercambiar noticias con quien está cerca, incluso sin internet.',
+  LocaleKeys.dtnStatusSearching: 'Buscando celulares cercanos…',
+  LocaleKeys.dtnStatusOnHint:
+      'Deja la app abierta y quédate cerca de otras personas que usan la app.',
+  LocaleKeys.dtnStatusConnected: 'Conectado a @count celular(es) cercano(s)',
+  LocaleKeys.dtnTurnOn: 'Encender el intercambio',
+  LocaleKeys.dtnTurnOff: 'Apagar el intercambio',
+  LocaleKeys.dtnNotSupported:
+      'El intercambio entre celulares solo funciona en celulares Android.',
+  LocaleKeys.dtnToday: 'Hoy',
+  LocaleKeys.dtnStatReceived: 'Recibidas',
+  LocaleKeys.dtnStatSent: 'Enviadas',
+  LocaleKeys.dtnStatDevices: 'Celulares',
+  LocaleKeys.dtnStatRelayed: 'Para reenviar',
+  LocaleKeys.dtnTransferIncoming: 'Recibiendo una noticia… @percent%',
+  LocaleKeys.dtnTransferOutgoing: 'Enviando "@title"… @percent%',
+  LocaleKeys.dtnTransferOutgoingUntitled: 'Enviando una noticia… @percent%',
+  LocaleKeys.dtnActivityTitle: 'Lo que pasó',
+  LocaleKeys.dtnActivityEmpty:
+      'Enciende el intercambio y acércate a otras personas con la app. Todo lo que pase aparece aquí.',
+  LocaleKeys.dtnNearbyDevice: 'Celular cercano @number',
+  LocaleKeys.dtnEventStarted: 'Encendiste el intercambio entre celulares.',
+  LocaleKeys.dtnEventStopped: 'Apagaste el intercambio entre celulares.',
+  LocaleKeys.dtnEventPermissionDenied:
+      'El intercambio necesita los permisos de Bluetooth y ubicación para funcionar.',
+  LocaleKeys.dtnEventDeviceFound: '@device fue encontrado cerca.',
+  LocaleKeys.dtnEventConnected: 'Se conectó con @device.',
+  LocaleKeys.dtnEventDisconnected: '@device se alejó.',
+  LocaleKeys.dtnEventNewsReceived: 'Recibiste "@title" de @device.',
+  LocaleKeys.dtnEventNewsReceivedUntitled:
+      'Recibiste una noticia de @device.',
+  LocaleKeys.dtnEventNewsRelayed:
+      'Llegó de @device una noticia todavía no confirmada. No aparece en la app, pero será reenviada.',
+  LocaleKeys.dtnEventNewsSent: 'Enviaste "@title" a @device.',
+  LocaleKeys.dtnEventNewsSentUntitled:
+      'Reenviaste una noticia a @device.',
+  LocaleKeys.dtnEventKeysUpdated:
+      'Las firmas conocidas se actualizaron con la ayuda de @device.',
+  LocaleKeys.dtnEventError:
+      'No fue posible encender el intercambio. Inténtalo de nuevo.',
+  LocaleKeys.dtnNewsNotFound: 'Esta noticia ya no está en este celular.',
   LocaleKeys.chooseYourCity:
       'Elige tu ciudad',
   LocaleKeys.chooseYourCitySubtitle:

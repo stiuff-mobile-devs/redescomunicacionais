@@ -69,13 +69,60 @@ abstract class LocaleKeys {
   static const dtnConsoleIntroShare =
       'Celulares que estão perto trocam notícias entre si usando Bluetooth e Wi-Fi, sem precisar de internet. Cada celular guarda as notícias e as repassa para os próximos que encontrar.';
   static const dtnConsoleIntroRadar =
-      'No console você liga e desliga essa troca e acompanha, na hora, tudo o que está sendo enviado e recebido.';
+      'Nesta tela você liga e desliga essa troca e acompanha, na hora, as notícias que chegam e saem do seu celular.';
   static const dtnConsoleIntroSafe =
       'É usado pela equipe do projeto para testes. Pode usar sem medo: ele não apaga as suas matérias.';
   static const openConsole =
       'Abrir console';
   static const notNow =
       'Agora não';
+  // Painel da troca entre aparelhos (DTN) para o usuário comum
+  static const dtnPanelTitle = 'Troca entre aparelhos';
+  static const dtnHowItWorks = 'Como funciona';
+  static const dtnTechnicalDetails = 'Detalhes técnicos';
+  static const dtnStatusOff = 'A troca está desligada';
+  static const dtnStatusOffHint =
+      'Ligue para trocar notícias com quem está perto, mesmo sem internet.';
+  static const dtnStatusSearching = 'Procurando aparelhos por perto…';
+  static const dtnStatusOnHint =
+      'Deixe o app aberto e fique perto de outras pessoas que usam o app.';
+  static const dtnStatusConnected = 'Conectado a @count aparelho(s) por perto';
+  static const dtnTurnOn = 'Ligar a troca';
+  static const dtnTurnOff = 'Desligar a troca';
+  static const dtnNotSupported =
+      'A troca entre aparelhos só funciona em celulares Android.';
+  static const dtnToday = 'Hoje';
+  static const dtnStatReceived = 'Recebidas';
+  static const dtnStatSent = 'Enviadas';
+  static const dtnStatDevices = 'Aparelhos';
+  static const dtnStatRelayed = 'Para repassar';
+  static const dtnTransferIncoming = 'Recebendo uma notícia… @percent%';
+  static const dtnTransferOutgoing = 'Enviando "@title"… @percent%';
+  static const dtnTransferOutgoingUntitled = 'Enviando uma notícia… @percent%';
+  static const dtnActivityTitle = 'O que aconteceu';
+  static const dtnActivityEmpty =
+      'Ligue a troca e aproxime-se de outras pessoas com o app. Tudo o que acontecer aparece aqui.';
+  static const dtnNearbyDevice = 'Aparelho próximo @number';
+  static const dtnEventStarted = 'Você ligou a troca entre aparelhos.';
+  static const dtnEventStopped = 'Você desligou a troca entre aparelhos.';
+  static const dtnEventPermissionDenied =
+      'A troca precisa das permissões de Bluetooth e localização para funcionar.';
+  static const dtnEventDeviceFound = '@device foi encontrado por perto.';
+  static const dtnEventConnected = 'Conectou com @device.';
+  static const dtnEventDisconnected = '@device se afastou.';
+  static const dtnEventNewsReceived = 'Você recebeu "@title" de @device.';
+  static const dtnEventNewsReceivedUntitled =
+      'Você recebeu uma notícia de @device.';
+  static const dtnEventNewsRelayed =
+      'Uma notícia ainda não confirmada chegou de @device. Ela não aparece no app, mas será repassada.';
+  static const dtnEventNewsSent = 'Você enviou "@title" para @device.';
+  static const dtnEventNewsSentUntitled =
+      'Você repassou uma notícia para @device.';
+  static const dtnEventKeysUpdated =
+      'As assinaturas conhecidas foram atualizadas com a ajuda de @device.';
+  static const dtnEventError =
+      'Não foi possível ligar a troca. Tente de novo.';
+  static const dtnNewsNotFound = 'Esta notícia não está mais neste aparelho.';
   static const chooseYourCity =
       'Escolha sua cidade';
   static const chooseYourCitySubtitle =

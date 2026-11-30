@@ -52,13 +52,59 @@ final Map<String, String> itItTranslation = {
   LocaleKeys.dtnConsoleIntroShare:
       'I telefoni vicini si scambiano notizie usando Bluetooth e Wi-Fi, senza bisogno di internet. Ogni telefono conserva le notizie e le passa ai prossimi che incontra.',
   LocaleKeys.dtnConsoleIntroRadar:
-      'Nella console puoi attivare e disattivare questo scambio e seguire, in tempo reale, tutto ciò che viene inviato e ricevuto.',
+      'In questa schermata attivi e disattivi questo scambio e segui, in tempo reale, le notizie che entrano ed escono dal tuo telefono.',
   LocaleKeys.dtnConsoleIntroSafe:
       'Viene usata dal team del progetto per i test. Usala senza paura: non cancella i tuoi articoli.',
   LocaleKeys.openConsole:
       'Apri console',
   LocaleKeys.notNow:
       'Non ora',
+  LocaleKeys.dtnPanelTitle: 'Scambio tra telefoni',
+  LocaleKeys.dtnHowItWorks: 'Come funziona',
+  LocaleKeys.dtnTechnicalDetails: 'Dettagli tecnici',
+  LocaleKeys.dtnStatusOff: 'Lo scambio è disattivato',
+  LocaleKeys.dtnStatusOffHint:
+      'Attivalo per scambiare notizie con chi è vicino, anche senza internet.',
+  LocaleKeys.dtnStatusSearching: 'Ricerca di telefoni vicini…',
+  LocaleKeys.dtnStatusOnHint:
+      'Tieni l\'app aperta e resta vicino ad altre persone che usano l\'app.',
+  LocaleKeys.dtnStatusConnected: 'Connesso a @count telefono/i vicino/i',
+  LocaleKeys.dtnTurnOn: 'Attiva lo scambio',
+  LocaleKeys.dtnTurnOff: 'Disattiva lo scambio',
+  LocaleKeys.dtnNotSupported:
+      'Lo scambio tra telefoni funziona solo sui telefoni Android.',
+  LocaleKeys.dtnToday: 'Oggi',
+  LocaleKeys.dtnStatReceived: 'Ricevute',
+  LocaleKeys.dtnStatSent: 'Inviate',
+  LocaleKeys.dtnStatDevices: 'Telefoni',
+  LocaleKeys.dtnStatRelayed: 'Da inoltrare',
+  LocaleKeys.dtnTransferIncoming: 'Ricezione di una notizia… @percent%',
+  LocaleKeys.dtnTransferOutgoing: 'Invio di "@title"… @percent%',
+  LocaleKeys.dtnTransferOutgoingUntitled: 'Invio di una notizia… @percent%',
+  LocaleKeys.dtnActivityTitle: 'Cosa è successo',
+  LocaleKeys.dtnActivityEmpty:
+      'Attiva lo scambio e avvicinati ad altre persone con l\'app. Tutto ciò che succede appare qui.',
+  LocaleKeys.dtnNearbyDevice: 'Telefono vicino @number',
+  LocaleKeys.dtnEventStarted: 'Hai attivato lo scambio tra telefoni.',
+  LocaleKeys.dtnEventStopped: 'Hai disattivato lo scambio tra telefoni.',
+  LocaleKeys.dtnEventPermissionDenied:
+      'Lo scambio ha bisogno dei permessi di Bluetooth e posizione per funzionare.',
+  LocaleKeys.dtnEventDeviceFound: '@device è stato trovato nelle vicinanze.',
+  LocaleKeys.dtnEventConnected: 'Connesso con @device.',
+  LocaleKeys.dtnEventDisconnected: '@device si è allontanato.',
+  LocaleKeys.dtnEventNewsReceived: 'Hai ricevuto "@title" da @device.',
+  LocaleKeys.dtnEventNewsReceivedUntitled:
+      'Hai ricevuto una notizia da @device.',
+  LocaleKeys.dtnEventNewsRelayed:
+      'È arrivata da @device una notizia non ancora confermata. Non appare nell\'app, ma verrà inoltrata.',
+  LocaleKeys.dtnEventNewsSent: 'Hai inviato "@title" a @device.',
+  LocaleKeys.dtnEventNewsSentUntitled:
+      'Hai inoltrato una notizia a @device.',
+  LocaleKeys.dtnEventKeysUpdated:
+      'Le firme conosciute sono state aggiornate con l\'aiuto di @device.',
+  LocaleKeys.dtnEventError:
+      'Non è stato possibile attivare lo scambio. Riprova.',
+  LocaleKeys.dtnNewsNotFound: 'Questa notizia non è più su questo telefono.',
   LocaleKeys.chooseYourCity:
       'Scegli la tua città',
   LocaleKeys.chooseYourCitySubtitle:

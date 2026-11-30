@@ -73,6 +73,10 @@ class AppTranslation extends Translations {
   static String formatDate(DateTime date) =>
       DateFormat.yMd(currentLocale.toString()).format(date);
 
+  // Só a hora (ex.: 14:30), em horário local
+  static String formatTime(DateTime date) =>
+      DateFormat.Hm(currentLocale.toString()).format(date.toLocal());
+
   // Data e hora curtas no idioma atual, em horário local
   // (ex.: 06/11/2026 14:30 em pt_BR)
   static String formatDateTime(DateTime date) =>

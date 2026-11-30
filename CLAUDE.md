@@ -116,7 +116,7 @@ Regra geral: **toda alteração de conteúdo/status exige novo `lastUpdated` e n
 - **Rotação**: a chave antiga vai para `oldPublicKeys`. A verificação de matérias deve testar a chave ativa **e** as antigas. Revogação (`revocationInfo`) **ainda não é aplicada** (regra em definição; ver `docs/relatorios/modulo-mesh.md`).
 - **Autoridade certificadora**: a API assina o `PublicKeyPackage` com sua chave privada (só no backend). A chave pública da API é embutida no app; todo pacote de chaves recebido (da API ou de vizinho) é validado com ela e **só é salvo se o `timestamp` for mais novo que o local** (anti-replay).
 - Pacote de chaves atualizado → `OfflinePackageService.revalidateRelayPackages()` testa de novo a caixa de retransmissão e move as matérias que passaram a ser válidas.
-- Datas no `toJson` dos modelos de chave sempre com `DateParser.toJsIso` (UTC com `Z`); `PublicKeyPackage.keysByEmail` ignora maiúsculas/minúsculas. A data do pacote aparece na tela "Aparelhos com assinatura" e no Console. Melhorias pendentes do pacote nas Functions: `docs/relatorios/modulo-mesh.md`, seção 10.
+- Datas no `toJson` dos modelos de chave sempre com `DateParser.toJsIso` (UTC com `Z`); `PublicKeyPackage.keysByEmail` ignora maiúsculas/minúsculas. A data do pacote aparece na tela "Aparelhos com assinatura" e nos "Detalhes técnicos" da troca. Melhorias pendentes do pacote nas Functions: `docs/relatorios/modulo-mesh.md`, seção 10.
 - Chaves públicas são registradas via API, nunca escritas direto no Firestore.
 
 ## Rede DTN — troca entre aparelhos (`modules/dtn/`)
@@ -126,9 +126,14 @@ Regra geral: **toda alteração de conteúdo/status exige novo `lastUpdated` e n
 - **Na interface** (público leigo): português simples, sem jargão: "troca entre aparelhos", "guarda e repassa as notícias".
 - Não mexa em `docs/tcc` (o texto do TCC será refeito à parte). Os relatórios em `docs/relatorios/` podem ser atualizados (ex.: pendências para a equipe das Functions).
 
-**Ativação:** na fase de testes, a troca **só liga pelo botão do Console** (menu lateral, "Troca entre aparelhos (testes)"); todos participam, inclusive convidados (recebem e repassam; só quem tem chave assina). Ligar sozinho ao abrir o app e em segundo plano está planejado, não implementado.
+**Ativação:** na fase de testes, a troca **só liga pelo botão do painel** (menu lateral, "Troca entre aparelhos (testes)"); todos participam, inclusive convidados (recebem e repassam; só quem tem chave assina). Ligar sozinho ao abrir o app e em segundo plano está planejado, não implementado. O nome anunciado aos vizinhos é neutro e aleatório (`RCL-xxxx`), sem dados do usuário.
 
-Arquivo principal: `modules/dtn/transport/nearby_service.dart` (console de testes em `dtn/transport/ui/`, `DtnConsoleIntro`).
+Arquivo principal: `modules/dtn/transport/nearby_service.dart`.
+
+**Painel do usuário** (`Routes.DTN_PANEL`, `dtn/transport/ui/dtn_panel_page.dart` + `DtnPanelController`): situação com radar, botão ligar/desligar, números do dia, barra de progresso das notícias em transferência e linha do tempo em linguagem simples (tocar numa notícia abre a matéria). Aparelhos aparecem **anônimos** ("Aparelho próximo N"); título só de notícia **verificada**.
+- Fonte: eventos estruturados em `DtnActivity` (`dtn/transport/dtn_activity.dart`), emitidos pelo `NearbyService` ao lado dos `debugPrint`. Não monte o painel lendo texto de log. Contadores do dia no GetStorage (`dtn_daily_stats`).
+- "Como funciona": `DtnConsoleIntro.showHowItWorks()` (`dtn_intro.dart`); o mesmo texto aparece antes de abrir o painel pelo menu.
+- "Detalhes técnicos": `DtnTechnicalLogPage` (`technical_log_page.dart`), o log bruto do `debugPrint` para a equipe (captura ligada ao abrir o painel).
 
 `NearbyService` é um `GetxService` (vive fora da UI) usando `nearby_connections` com estratégia `P2P_CLUSTER`.
 
@@ -210,7 +215,7 @@ Ao mudar um modelo Hive, não reaproveite `@HiveField` removidos e rode o `build
    - **Categorias e tipos** são gravados nas matérias em português (dados da DTN e da assinatura): não altere esses valores em `LocaleKeys`. Para exibir, use `NewsLabels.category()`/`NewsLabels.type()` (`modules/utils/news/news_labels.dart`); papéis usam `UserRoles.label()`.
    - Datas visíveis usam `AppTranslation.formatDate()`. O idioma escolhido é salvo no GetStorage por `AppTranslation.changeLocale()`. O padrão/fallback é `pt_BR`.
    - Erros mostrados ao usuário usam mensagens traduzidas; o detalhe técnico (`$e`) vai só para o `debugPrint`. Para uma mensagem específica, lance `FriendlyException(LocaleKeys.x)` (`modules/utils/components/friendly_exception.dart`).
-   - Fora da tradução: a tela do console da troca entre aparelhos (desenvolvedor; o aviso antes de abrir é traduzido), nomes de cidades e dos grupos de chat.
+   - Fora da tradução: a tela "Detalhes técnicos" da troca entre aparelhos (desenvolvedor; o painel e o aviso são traduzidos), nomes de cidades e dos grupos de chat.
 4. **Pop-ups só pelo `AppPopups`** (campo de texto dentro de folha: o `TextEditingController` deve viver num `StatefulWidget` da própria folha e ser descartado no `dispose` dele, nunca logo após o `await` — causa o erro `_dependents.isEmpty`) (`modules/utils/popups/app_popups.dart`). Nunca use `showDialog`, `Get.dialog`, `Get.snackbar`, `Get.bottomSheet`, `showModalBottomSheet` ou `ScaffoldMessenger` direto nas telas.
    - Mensagem rápida: `AppPopups.success/error/warning/info(texto)` (snackbar flutuante embaixo, com ícone).
    - Confirmação: `await AppPopups.confirm(...)` → `bool` (`destructive: true` para excluir).

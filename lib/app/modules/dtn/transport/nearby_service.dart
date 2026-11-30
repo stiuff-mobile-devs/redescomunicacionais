@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -9,6 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:redescomunicacionais/app/modules/dtn/security/model/public_key_package.dart';
 import 'package:redescomunicacionais/app/modules/dtn/security/package_service.dart';
+import 'package:redescomunicacionais/app/modules/dtn/transport/dtn_activity.dart';
 import 'package:redescomunicacionais/app/modules/news/controller/news_controller.dart';
 import 'package:redescomunicacionais/app/modules/news/data/model/news_package_model.dart';
 import 'package:redescomunicacionais/app/modules/news/data/repository/news_repository.dart' show NewsRepository;
@@ -50,6 +52,13 @@ class NearbyService extends GetxService {
 
   // O Nearby Connections só existe no Android
   bool get isSupported => !kIsWeb && Platform.isAndroid;
+
+  // Eventos para o painel do usuário (o debugPrint continua para o log técnico)
+  final DtnActivity activity = DtnActivity();
+
+  // Nome anunciado aos vizinhos: neutro e aleatório, sem dados do usuário
+  static final String _advertName =
+      'RCL-${Random().nextInt(0xFFFF).toRadixString(16).padLeft(4, '0')}';
 
   @override
   void onInit() {
@@ -111,22 +120,36 @@ class NearbyService extends GetxService {
     return true;
   }
 
-  Future<void> startEpidemicRouting(String userName) async {
+  // Liga anúncio + descoberta. Sem nome, usa o nome neutro do aparelho.
+  Future<void> startEpidemicRouting([String? userName]) async {
     if (!isSupported) {
       debugPrint('NearbyService: a troca entre aparelhos só funciona no Android.');
+      activity.log(DtnEventType.notSupported);
       return;
     }
-    if (!await requestPermissions()) return;
+    if (activity.running.value) return;
+    if (!await requestPermissions()) {
+      activity.log(DtnEventType.permissionDenied);
+      return;
+    }
+    final String name = userName ?? _advertName;
     try {
-      await _startAdvertising(userName);
-      await _startDiscovery(userName);
+      await _startAdvertising(name);
+      await _startDiscovery(name);
+      activity.running.value = true;
+      activity.log(DtnEventType.started);
       debugPrint('NearbyService: troca entre aparelhos ligada (DTN).');
     } catch (e) {
       debugPrint('NearbyService: Erro ao ligar a troca: $e');
+      activity.log(DtnEventType.error);
     }
   }
 
   Future<void> stopAll() async {
+    final bool wasRunning = activity.running.value;
+    activity.running.value = false;
+    activity.clearTransfers();
+    if (wasRunning) activity.log(DtnEventType.stopped);
     _announceTimer?.cancel();
     await _nearby.stopAdvertising();
     await _nearby.stopDiscovery();
@@ -154,7 +177,13 @@ class NearbyService extends GetxService {
   Future<void> _startDiscovery(String userName) async {
     await _nearby.startDiscovery(
       userName, strategy, serviceId: serviceId,
-      onEndpointFound: (id, name, serviceId) => _requestConnection(id, userName),
+      onEndpointFound: (id, name, serviceId) {
+        // Só o primeiro encontro com cada aparelho vira evento no painel
+        if (!activity.isKnownDevice(id)) {
+          activity.log(DtnEventType.deviceFound, endpointId: id);
+        }
+        _requestConnection(id, userName);
+      },
       onEndpointLost: (id) => debugPrint('NearbyService: $id saiu do alcance.'),
     );
     debugPrint("Começando a procurar dispositivos proximos");
@@ -200,6 +229,7 @@ class NearbyService extends GetxService {
     if (status == Status.CONNECTED) {
       if (!connectedEndpoints.contains(endpointId)) {
         connectedEndpoints.add(endpointId);
+        activity.log(DtnEventType.connected, endpointId: endpointId);
       }
       _sendHandshake(endpointId);
     } else {
@@ -208,7 +238,9 @@ class NearbyService extends GetxService {
   }
 
   void _onDisconnected(String endpointId) {
-    connectedEndpoints.remove(endpointId);
+    if (connectedEndpoints.remove(endpointId)) {
+      activity.log(DtnEventType.disconnected, endpointId: endpointId);
+    }
     _connecting.remove(endpointId);
     debugPrint("Removendo conexão com dispositivo $endpointId");
   }
@@ -226,6 +258,7 @@ class NearbyService extends GetxService {
       debugPrint('NearbyService: Transferência de arquivo iniciada de $endpointId (Payload ID: ${payload.id}).');
       // Registra o payload para ser processado assim que a transferência concluir
       _incomingFilePayloads[payload.id] = payload;
+      activity.startTransfer(payload.id, incoming: true);
     }
   }
 
@@ -233,6 +266,13 @@ class NearbyService extends GetxService {
     final bool finished = update.status == PayloadStatus.SUCCESS ||
         update.status == PayloadStatus.FAILURE ||
         update.status == PayloadStatus.CANCELED;
+
+    // Barra de progresso do painel (só arquivos registrados)
+    if (finished) {
+      activity.endTransfer(update.id);
+    } else {
+      activity.updateTransfer(update.id, update.bytesTransferred, update.totalBytes);
+    }
 
     // Arquivo que ESTE aparelho enviou: apaga o temporário ao terminar
     if (finished) {
@@ -363,9 +403,9 @@ class NearbyService extends GetxService {
         case 'REQUEST_KEYS':
           _sendKeysPackage(endpointId);
         case 'FULL_NEWS_PACKAGE':
-          await _handleNewsPackage(data);
+          await _handleNewsPackage(endpointId, data);
         case 'FULL_KEYS_PACKAGE':
-          await _handleKeysPackage(data);
+          await _handleKeysPackage(endpointId, data);
       }
     } catch (e) {
       debugPrint('NearbyService: Erro ao processar JSON: $e');
@@ -416,7 +456,8 @@ class NearbyService extends GetxService {
     }
   }
 
-  Future<void> _handleNewsPackage(Map<String, dynamic> data) async {
+  Future<void> _handleNewsPackage(
+      String endpointId, Map<String, dynamic> data) async {
     final dynamic rawPackage = data['package'];
     if (rawPackage is! Map) return;
     final NewsPackageModel receivedPackage =
@@ -442,6 +483,10 @@ class NearbyService extends GetxService {
         debugPrint('NearbyService: SUCESSO! Assinatura autêntica. Matéria salva.');
         await newsRepository.saveNewsPackageInHive(receivedPackage);
         changed = true;
+        activity.log(DtnEventType.newsReceived,
+            endpointId: endpointId,
+            newsId: id,
+            newsTitle: receivedPackage.news?.title);
       }
       await newsRepository.removeRelayPackage(id);
       if (changed) await _onLocalPackagesChanged();
@@ -453,12 +498,15 @@ class NearbyService extends GetxService {
           .firstWhereOrNull((p) => p.id == id);
       if (relay == null || _isNewer(receivedPackage, relay)) {
         await newsRepository.saveRelayPackage(receivedPackage);
+        // Sem título: a notícia não foi confirmada
+        activity.log(DtnEventType.newsRelayed, endpointId: endpointId);
         announceToConnected();
       }
     }
   }
 
-  Future<void> _handleKeysPackage(Map<String, dynamic> data) async {
+  Future<void> _handleKeysPackage(
+      String endpointId, Map<String, dynamic> data) async {
     debugPrint('NearbyService: Pacote de Chaves recebido. Validando com a API...');
     final dynamic rawPackage = data['package'];
     if (rawPackage is! Map) return;
@@ -479,6 +527,7 @@ class NearbyService extends GetxService {
 
     debugPrint('NearbyService: SUCESSO! Chaves validadas. Atualizando localmente...');
     await newsRepository.savePublicKeyPackage(receivedKeys);
+    activity.log(DtnEventType.keysUpdated, endpointId: endpointId);
 
     // Chaves novas podem validar matérias que estavam só na retransmissão
     final int moved = await offlinePackageService.revalidateRelayPackages();
@@ -502,7 +551,9 @@ class NearbyService extends GetxService {
 
   // Grava o conteúdo num temporário com nome único e envia como arquivo;
   // o temporário é apagado quando a transferência termina
-  Future<void> _sendAsFile(String endpointId, String prefix, Map<String, dynamic> data) async {
+  // `track`: mostra a barra de progresso no painel (só notícias)
+  Future<void> _sendAsFile(String endpointId, String prefix, Map<String, dynamic> data,
+      {bool track = false, String? title}) async {
     final Directory tempDir = await getTemporaryDirectory();
     final File tempFile = File(
         '${tempDir.path}/out_${prefix}_${DateTime.now().microsecondsSinceEpoch}.json');
@@ -511,6 +562,9 @@ class NearbyService extends GetxService {
     try {
       final int payloadId = await _nearby.sendFilePayload(endpointId, tempFile.path);
       _outgoingFiles[payloadId] = tempFile.path;
+      if (track) {
+        activity.startTransfer(payloadId, incoming: false, newsTitle: title);
+      }
     } catch (e) {
       _deleteQuietly(tempFile.path);
       rethrow;
@@ -522,8 +576,17 @@ class NearbyService extends GetxService {
       // Nunca envia rascunho (só pacotes que circulam)
       final NewsPackageModel? package = (await _dtnPackages())[newsId];
       if (package == null) return;
+      // Título só de notícia verificada (box principal); da retransmissão, não
+      final bool verified =
+          await newsRepository.getPackageNews(newsId) != null;
+      final String? title = verified ? package.news?.title : null;
       await _sendAsFile(endpointId, newsId,
-          {'type': 'FULL_NEWS_PACKAGE', 'package': package.toJson()});
+          {'type': 'FULL_NEWS_PACKAGE', 'package': package.toJson()},
+          track: true, title: title);
+      activity.log(DtnEventType.newsSent,
+          endpointId: endpointId,
+          newsId: verified ? newsId : null,
+          newsTitle: title);
       debugPrint('Enviando noticia $newsId para o dispositivo: $endpointId');
     } catch (e) {
       debugPrint('NearbyService: Erro ao enviar matéria completa: $e');

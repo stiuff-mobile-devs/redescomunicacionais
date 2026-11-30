@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:redescomunicacionais/app/modules/dashboard/controller/home_controller.dart';
 import 'package:redescomunicacionais/app/modules/dtn/security/model/public_key_package.dart';
 import 'package:redescomunicacionais/app/modules/dtn/transport/nearby_service.dart';
 import 'package:redescomunicacionais/app/modules/news/data/repository/news_repository.dart';
@@ -9,14 +8,19 @@ import 'package:redescomunicacionais/app/modules/utils/translations/app_translat
 import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
 
-class ConsolePage extends GetView<HomeController> {
-  const ConsolePage({super.key});
+// "Detalhes técnicos" da troca entre aparelhos: log bruto (debugPrint) para a
+// equipe de testes. Tela de desenvolvedor: textos fixos, sem tradução.
+// O painel do usuário é o DtnPanelPage.
+class DtnTechnicalLogPage extends StatelessWidget {
+  const DtnTechnicalLogPage({super.key});
 
   // === VARIÁVEIS ESTÁTICAS PARA MANTER OS LOGS MESMO SAINDO DA TELA ===
   static final RxList<String> _consoleLogs = <String>[].obs;
   static bool _isLogIntercepted = false;
 
-  void _setupInterceptor() {
+  // Liga a captura do debugPrint (chamado ao abrir o painel, para os
+  // detalhes técnicos já terem o histórico)
+  static void startLogCapture() {
     // Intercepta o debugPrint global apenas uma vez
     if (!_isLogIntercepted) {
       _isLogIntercepted = true;
@@ -36,11 +40,11 @@ class ConsolePage extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
-    _setupInterceptor();
+    startLogCapture();
     final isLight = Get.find<ThemeController>().isLight;
 
     return Scaffold(
-      appBar: AppBars.build(title: 'Troca entre aparelhos (testes)'),
+      appBar: AppBars.build(title: 'Detalhes técnicos (DTN)'),
       backgroundColor: isLight ? Colors.grey.shade100 : Colors.black,
       body: SafeArea(
         child: Padding(
@@ -57,7 +61,7 @@ class ConsolePage extends GetView<HomeController> {
                     onPressed: () async {
                       try {
                         final nearbyService = Get.find<NearbyService>();
-                        await nearbyService.startEpidemicRouting('Celular_Teste_${DateTime.now().second}');
+                        await nearbyService.startEpidemicRouting();
                       } catch (e) {
                         debugPrint("Erro ao buscar NearbyService: $e");
                       }

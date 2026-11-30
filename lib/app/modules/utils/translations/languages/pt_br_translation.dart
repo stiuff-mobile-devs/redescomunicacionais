@@ -54,13 +54,59 @@ final Map<String, String> ptBrTranslation = {
   LocaleKeys.dtnConsoleIntroShare:
       'Celulares que estão perto trocam notícias entre si usando Bluetooth e Wi-Fi, sem precisar de internet. Cada celular guarda as notícias e as repassa para os próximos que encontrar.',
   LocaleKeys.dtnConsoleIntroRadar:
-      'No console você liga e desliga essa troca e acompanha, na hora, tudo o que está sendo enviado e recebido.',
+      'Nesta tela você liga e desliga essa troca e acompanha, na hora, as notícias que chegam e saem do seu celular.',
   LocaleKeys.dtnConsoleIntroSafe:
       'É usado pela equipe do projeto para testes. Pode usar sem medo: ele não apaga as suas matérias.',
   LocaleKeys.openConsole:
       'Abrir console',
   LocaleKeys.notNow:
       'Agora não',
+  LocaleKeys.dtnPanelTitle: 'Troca entre aparelhos',
+  LocaleKeys.dtnHowItWorks: 'Como funciona',
+  LocaleKeys.dtnTechnicalDetails: 'Detalhes técnicos',
+  LocaleKeys.dtnStatusOff: 'A troca está desligada',
+  LocaleKeys.dtnStatusOffHint:
+      'Ligue para trocar notícias com quem está perto, mesmo sem internet.',
+  LocaleKeys.dtnStatusSearching: 'Procurando aparelhos por perto…',
+  LocaleKeys.dtnStatusOnHint:
+      'Deixe o app aberto e fique perto de outras pessoas que usam o app.',
+  LocaleKeys.dtnStatusConnected: 'Conectado a @count aparelho(s) por perto',
+  LocaleKeys.dtnTurnOn: 'Ligar a troca',
+  LocaleKeys.dtnTurnOff: 'Desligar a troca',
+  LocaleKeys.dtnNotSupported:
+      'A troca entre aparelhos só funciona em celulares Android.',
+  LocaleKeys.dtnToday: 'Hoje',
+  LocaleKeys.dtnStatReceived: 'Recebidas',
+  LocaleKeys.dtnStatSent: 'Enviadas',
+  LocaleKeys.dtnStatDevices: 'Aparelhos',
+  LocaleKeys.dtnStatRelayed: 'Para repassar',
+  LocaleKeys.dtnTransferIncoming: 'Recebendo uma notícia… @percent%',
+  LocaleKeys.dtnTransferOutgoing: 'Enviando "@title"… @percent%',
+  LocaleKeys.dtnTransferOutgoingUntitled: 'Enviando uma notícia… @percent%',
+  LocaleKeys.dtnActivityTitle: 'O que aconteceu',
+  LocaleKeys.dtnActivityEmpty:
+      'Ligue a troca e aproxime-se de outras pessoas com o app. Tudo o que acontecer aparece aqui.',
+  LocaleKeys.dtnNearbyDevice: 'Aparelho próximo @number',
+  LocaleKeys.dtnEventStarted: 'Você ligou a troca entre aparelhos.',
+  LocaleKeys.dtnEventStopped: 'Você desligou a troca entre aparelhos.',
+  LocaleKeys.dtnEventPermissionDenied:
+      'A troca precisa das permissões de Bluetooth e localização para funcionar.',
+  LocaleKeys.dtnEventDeviceFound: '@device foi encontrado por perto.',
+  LocaleKeys.dtnEventConnected: 'Conectou com @device.',
+  LocaleKeys.dtnEventDisconnected: '@device se afastou.',
+  LocaleKeys.dtnEventNewsReceived: 'Você recebeu "@title" de @device.',
+  LocaleKeys.dtnEventNewsReceivedUntitled:
+      'Você recebeu uma notícia de @device.',
+  LocaleKeys.dtnEventNewsRelayed:
+      'Uma notícia ainda não confirmada chegou de @device. Ela não aparece no app, mas será repassada.',
+  LocaleKeys.dtnEventNewsSent: 'Você enviou "@title" para @device.',
+  LocaleKeys.dtnEventNewsSentUntitled:
+      'Você repassou uma notícia para @device.',
+  LocaleKeys.dtnEventKeysUpdated:
+      'As assinaturas conhecidas foram atualizadas com a ajuda de @device.',
+  LocaleKeys.dtnEventError:
+      'Não foi possível ligar a troca. Tente de novo.',
+  LocaleKeys.dtnNewsNotFound: 'Esta notícia não está mais neste aparelho.',
   LocaleKeys.chooseYourCity:
       'Escolha sua cidade',
   LocaleKeys.chooseYourCitySubtitle:

@@ -52,13 +52,59 @@ final Map<String, String> enUsTranslation = {
   LocaleKeys.dtnConsoleIntroShare:
       'Phones that are close to each other share news using Bluetooth and Wi-Fi, without needing internet. Each phone keeps the news and passes it on to the next ones it meets.',
   LocaleKeys.dtnConsoleIntroRadar:
-      'In the console you turn this sharing on and off and follow, in real time, everything being sent and received.',
+      'On this screen you turn this sharing on and off and follow, in real time, the news coming in and going out of your phone.',
   LocaleKeys.dtnConsoleIntroSafe:
       'It is used by the project team for testing. Feel free to use it: it does not delete your articles.',
   LocaleKeys.openConsole:
       'Open console',
   LocaleKeys.notNow:
       'Not now',
+  LocaleKeys.dtnPanelTitle: 'Sharing between phones',
+  LocaleKeys.dtnHowItWorks: 'How it works',
+  LocaleKeys.dtnTechnicalDetails: 'Technical details',
+  LocaleKeys.dtnStatusOff: 'Sharing is off',
+  LocaleKeys.dtnStatusOffHint:
+      'Turn it on to share news with people nearby, even without internet.',
+  LocaleKeys.dtnStatusSearching: 'Looking for phones nearby…',
+  LocaleKeys.dtnStatusOnHint:
+      'Keep the app open and stay close to other people who use the app.',
+  LocaleKeys.dtnStatusConnected: 'Connected to @count phone(s) nearby',
+  LocaleKeys.dtnTurnOn: 'Turn sharing on',
+  LocaleKeys.dtnTurnOff: 'Turn sharing off',
+  LocaleKeys.dtnNotSupported:
+      'Sharing between phones only works on Android phones.',
+  LocaleKeys.dtnToday: 'Today',
+  LocaleKeys.dtnStatReceived: 'Received',
+  LocaleKeys.dtnStatSent: 'Sent',
+  LocaleKeys.dtnStatDevices: 'Phones',
+  LocaleKeys.dtnStatRelayed: 'To pass on',
+  LocaleKeys.dtnTransferIncoming: 'Receiving a news item… @percent%',
+  LocaleKeys.dtnTransferOutgoing: 'Sending "@title"… @percent%',
+  LocaleKeys.dtnTransferOutgoingUntitled: 'Sending a news item… @percent%',
+  LocaleKeys.dtnActivityTitle: 'What happened',
+  LocaleKeys.dtnActivityEmpty:
+      'Turn sharing on and get close to other people with the app. Everything that happens shows up here.',
+  LocaleKeys.dtnNearbyDevice: 'Nearby phone @number',
+  LocaleKeys.dtnEventStarted: 'You turned sharing between phones on.',
+  LocaleKeys.dtnEventStopped: 'You turned sharing between phones off.',
+  LocaleKeys.dtnEventPermissionDenied:
+      'Sharing needs Bluetooth and location permissions to work.',
+  LocaleKeys.dtnEventDeviceFound: '@device was found nearby.',
+  LocaleKeys.dtnEventConnected: 'Connected with @device.',
+  LocaleKeys.dtnEventDisconnected: '@device moved away.',
+  LocaleKeys.dtnEventNewsReceived: 'You received "@title" from @device.',
+  LocaleKeys.dtnEventNewsReceivedUntitled:
+      'You received a news item from @device.',
+  LocaleKeys.dtnEventNewsRelayed:
+      'A news item not yet confirmed arrived from @device. It does not show in the app, but it will be passed on.',
+  LocaleKeys.dtnEventNewsSent: 'You sent "@title" to @device.',
+  LocaleKeys.dtnEventNewsSentUntitled:
+      'You passed a news item on to @device.',
+  LocaleKeys.dtnEventKeysUpdated:
+      'The known signatures were updated with help from @device.',
+  LocaleKeys.dtnEventError:
+      'Could not turn sharing on. Please try again.',
+  LocaleKeys.dtnNewsNotFound: 'This news item is no longer on this phone.',
   LocaleKeys.chooseYourCity:
       'Choose your city',
   LocaleKeys.chooseYourCitySubtitle:
