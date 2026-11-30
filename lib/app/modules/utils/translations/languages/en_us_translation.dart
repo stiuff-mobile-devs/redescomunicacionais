@@ -287,6 +287,10 @@ final Map<String, String> enUsTranslation = {
       'Could not load the devices. Check your internet and try again.',
   LocaleKeys.noSigningDevices: 'No devices with a signature.',
   LocaleKeys.tryAgain: 'Try again',
+  LocaleKeys.signatureFeatureUnavailable:
+      'This feature is not available yet. It will be released soon.',
+  LocaleKeys.signatureUnavailableMessage:
+      'Signature activation is not available yet. It will be released soon. Meanwhile, you can save drafts.',
   LocaleKeys.draftCopyHint:
       'This article has already been sent. "Save draft" keeps a copy only on this device; the sent version only changes when you send it for review.',
   LocaleKeys.newsSentForReview: 'Article sent for review successfully!',

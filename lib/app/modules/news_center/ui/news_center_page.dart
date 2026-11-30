@@ -208,7 +208,9 @@ class _SignatureNotice extends StatelessWidget {
 
     return Obx(() {
       final SigningKeyState state = controller.keyState.value;
-      final bool offline = state == SigningKeyState.offline;
+      // Sem botão: sem internet ou recurso ainda não liberado na API
+      final bool offline = state == SigningKeyState.offline ||
+          state == SigningKeyState.unavailable;
       final bool limit = state == SigningKeyState.limitReached;
       final bool busy = controller.activating.value;
 
@@ -225,6 +227,9 @@ class _SignatureNotice extends StatelessWidget {
         case SigningKeyState.offline:
           title = LocaleKeys.signatureNotActiveTitle.tr;
           message = LocaleKeys.signatureOfflineMessage.tr;
+        case SigningKeyState.unavailable:
+          title = LocaleKeys.signatureNotActiveTitle.tr;
+          message = LocaleKeys.signatureUnavailableMessage.tr;
         default:
           title = LocaleKeys.signatureNotActiveTitle.tr;
           message = LocaleKeys.signatureMissingMessage.tr;
@@ -245,7 +250,11 @@ class _SignatureNotice extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  offline ? Icons.wifi_off_rounded : Icons.draw_rounded,
+                  state == SigningKeyState.unavailable
+                      ? Icons.schedule_rounded
+                      : offline
+                          ? Icons.wifi_off_rounded
+                          : Icons.draw_rounded,
                   color: accent,
                   size: 28,
                 ),

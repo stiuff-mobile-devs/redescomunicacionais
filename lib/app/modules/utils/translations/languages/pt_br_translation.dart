@@ -292,6 +292,10 @@ final Map<String, String> ptBrTranslation = {
       'Não foi possível carregar os aparelhos. Verifique a internet e tente de novo.',
   LocaleKeys.noSigningDevices: 'Nenhum aparelho com assinatura.',
   LocaleKeys.tryAgain: 'Tentar de novo',
+  LocaleKeys.signatureFeatureUnavailable:
+      'Este recurso ainda não está disponível. Ele será liberado em breve.',
+  LocaleKeys.signatureUnavailableMessage:
+      'A ativação da assinatura ainda não está disponível. Ela será liberada em breve. Enquanto isso, você pode salvar rascunhos.',
   LocaleKeys.draftCopyHint:
       'Esta matéria já foi enviada. "Salvar rascunho" guarda uma cópia só neste aparelho; a versão enviada só muda quando você enviar para revisão.',
   LocaleKeys.newsSentForReview: 'Matéria enviada para análise com sucesso!',

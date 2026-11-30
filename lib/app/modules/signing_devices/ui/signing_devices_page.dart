@@ -30,11 +30,15 @@ class SigningDevicesPage extends GetView<SigningDevicesController> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.wifi_off_rounded,
-                        size: 40, color: theme.colorScheme.onSurfaceVariant),
+                    Icon(
+                        controller.featureUnavailable
+                            ? Icons.schedule_rounded
+                            : Icons.wifi_off_rounded,
+                        size: 40,
+                        color: theme.colorScheme.onSurfaceVariant),
                     const SizedBox(height: 12),
                     Text(
-                      LocaleKeys.signingDevicesLoadError.tr,
+                      controller.loadErrorKey.value.tr,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: theme.colorScheme.onSurface),
                     ),

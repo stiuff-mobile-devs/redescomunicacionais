@@ -7,6 +7,8 @@ import 'package:redescomunicacionais/app/modules/dtn/security/model/public_key_m
 import 'package:redescomunicacionais/app/modules/dtn/security/model/signing_device.dart';
 import 'package:redescomunicacionais/app/modules/news/data/repository/news_repository.dart';
 import 'package:redescomunicacionais/app/modules/user/data/repository/user_repository.dart';
+import 'package:redescomunicacionais/app/modules/utils/components/friendly_exception.dart';
+import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
 import 'package:redescomunicacionais/app/modules/utils/user/userRoles.dart';
 
 // Situação da assinatura da conta logada NESTE aparelho
@@ -23,6 +25,9 @@ enum SigningKeyState {
   limitReached,
   // Sem internet e sem chave ativa neste aparelho
   offline,
+  // A API de assinatura ainda não foi publicada (Function inexistente) e
+  // este aparelho não tem chave ativa
+  unavailable,
 }
 
 // Chave de assinatura da conta logada: UMA POR APARELHO (até 3 por conta).
@@ -137,7 +142,14 @@ class SigningKeyService {
       lastAccountStatus = remote;
     } catch (e) {
       debugPrint('SigningKeyService: status da assinatura só local: $e');
-      return _offlineStatus(user.role, email, localPublic);
+      // Function ainda não publicada: mesmo cálculo local, mas a tela
+      // explica que o recurso ainda não está disponível (não é a internet)
+      final bool apiMissing = e is FriendlyException &&
+          e.messageKey == LocaleKeys.signatureFeatureUnavailable;
+      return _offlineStatus(user.role, email, localPublic,
+          noKeyState: apiMissing
+              ? SigningKeyState.unavailable
+              : SigningKeyState.offline);
     }
 
     if (!UserRoles.canSign(remote.role)) return SigningKeyState.notAllowed;
@@ -167,16 +179,19 @@ class SigningKeyService {
     return SigningKeyState.missing;
   }
 
+  // Situação sem resposta da API. `noKeyState` é o estado quando este aparelho
+  // não tem chave ativa (offline ou unavailable).
   Future<SigningKeyState> _offlineStatus(
-      String? role, String email, String? localPublic) async {
+      String? role, String email, String? localPublic,
+      {SigningKeyState noKeyState = SigningKeyState.offline}) async {
     if (!UserRoles.canSign(role)) return SigningKeyState.notAllowed;
-    if (localPublic == null) return SigningKeyState.offline;
+    if (localPublic == null) return noKeyState;
 
     // Pacote local ainda sem a conta (chave recém-registrada) ou com a chave
     // deste aparelho entre as da conta
     final List<String> keys = await _newsRepository.getKeysListByEmail(email);
     if (keys.isEmpty || keys.contains(localPublic)) return SigningKeyState.active;
-    return SigningKeyState.offline;
+    return noKeyState;
   }
 
   Future<SigningKeyState> _claimLegacyKey(
@@ -225,6 +240,7 @@ class SigningKeyService {
       case SigningKeyState.limitReached:
       case SigningKeyState.notAllowed:
       case SigningKeyState.offline:
+      case SigningKeyState.unavailable:
         return false;
     }
   }

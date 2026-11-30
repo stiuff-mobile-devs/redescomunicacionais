@@ -290,6 +290,10 @@ final Map<String, String> esEsTranslation = {
       'No fue posible cargar los dispositivos. Revisa tu internet e inténtalo de nuevo.',
   LocaleKeys.noSigningDevices: 'Ningún dispositivo con firma.',
   LocaleKeys.tryAgain: 'Intentar de nuevo',
+  LocaleKeys.signatureFeatureUnavailable:
+      'Esta función todavía no está disponible. Se habilitará pronto.',
+  LocaleKeys.signatureUnavailableMessage:
+      'La activación de la firma todavía no está disponible. Se habilitará pronto. Mientras tanto, puedes guardar borradores.',
   LocaleKeys.draftCopyHint:
       'Este artículo ya fue enviado. "Guardar borrador" guarda una copia solo en este dispositivo; la versión enviada solo cambia cuando lo envíes a revisión.',
   LocaleKeys.newsSentForReview: '¡Artículo enviado a revisión con éxito!',

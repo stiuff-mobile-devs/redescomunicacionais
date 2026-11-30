@@ -328,6 +328,11 @@ abstract class LocaleKeys {
       'Não foi possível carregar os aparelhos. Verifique a internet e tente de novo.';
   static const noSigningDevices = 'Nenhum aparelho com assinatura.';
   static const tryAgain = 'Tentar de novo';
+  // Function de assinatura ainda não publicada (diferente de sem internet)
+  static const signatureFeatureUnavailable =
+      'Este recurso ainda não está disponível. Ele será liberado em breve.';
+  static const signatureUnavailableMessage =
+      'A ativação da assinatura ainda não está disponível. Ela será liberada em breve. Enquanto isso, você pode salvar rascunhos.';
   static const draftCopyHint =
       'Esta matéria já foi enviada. "Salvar rascunho" guarda uma cópia só neste aparelho; a versão enviada só muda quando você enviar para revisão.';
   static const newsSentForReview = 'Matéria enviada para análise com sucesso!';

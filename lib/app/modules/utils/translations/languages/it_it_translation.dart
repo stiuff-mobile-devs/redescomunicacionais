@@ -290,6 +290,10 @@ final Map<String, String> itItTranslation = {
       'Non è stato possibile caricare i dispositivi. Controlla internet e riprova.',
   LocaleKeys.noSigningDevices: 'Nessun dispositivo con firma.',
   LocaleKeys.tryAgain: 'Riprova',
+  LocaleKeys.signatureFeatureUnavailable:
+      'Questa funzione non è ancora disponibile. Sarà attivata a breve.',
+  LocaleKeys.signatureUnavailableMessage:
+      'L\'attivazione della firma non è ancora disponibile. Sarà attivata a breve. Nel frattempo puoi salvare bozze.',
   LocaleKeys.draftCopyHint:
       'Questo articolo è già stato inviato. "Salva bozza" conserva una copia solo su questo dispositivo; la versione inviata cambia solo quando la invii per la revisione.',
   LocaleKeys.newsSentForReview: 'Articolo inviato per la revisione con successo!',

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:redescomunicacionais/app/modules/dtn/security/model/signing_device.dart';
 import 'package:redescomunicacionais/app/modules/dtn/security/signing_key_service.dart';
 import 'package:redescomunicacionais/app/modules/user/data/repository/user_repository.dart';
+import 'package:redescomunicacionais/app/modules/utils/components/friendly_exception.dart';
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
 
@@ -16,6 +17,11 @@ class SigningDevicesController extends GetxController {
   final RxList<SigningDevice> devices = <SigningDevice>[].obs;
   final RxBool loading = true.obs;
   final RxBool loadFailed = false.obs;
+  // Mensagem do erro de carregamento (sem internet ou recurso não liberado)
+  final RxString loadErrorKey = LocaleKeys.signingDevicesLoadError.obs;
+
+  bool get featureUnavailable =>
+      loadErrorKey.value == LocaleKeys.signatureFeatureUnavailable;
   final RxnString removingId = RxnString();
 
   // Conta cujos aparelhos são listados
@@ -56,6 +62,9 @@ class SigningDevicesController extends GetxController {
       devices.assignAll(await _userRepository.listSigningDevices(email.value));
     } catch (e) {
       debugPrint('Erro ao carregar aparelhos com assinatura: $e');
+      loadErrorKey.value = e is FriendlyException
+          ? e.messageKey
+          : LocaleKeys.signingDevicesLoadError;
       loadFailed.value = true;
     } finally {
       loading.value = false;
@@ -84,7 +93,9 @@ class SigningDevicesController extends GetxController {
       await load();
     } catch (e) {
       debugPrint('Erro ao remover aparelho: $e');
-      AppPopups.error(LocaleKeys.deviceRemoveError.tr);
+      AppPopups.error(e is FriendlyException
+          ? e.messageKey.tr
+          : LocaleKeys.deviceRemoveError.tr);
     } finally {
       removingId.value = null;
     }
