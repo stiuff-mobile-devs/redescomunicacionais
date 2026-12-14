@@ -13,7 +13,6 @@ export interface News {
   
   status: string;
   lastUpdated: Date;
-  publicationTerms?: Record<string, any>;
   
   author: string;
   createdBy: string;
@@ -109,7 +108,6 @@ export function newsToFirestore(data: News): any {
     excludedBy: data.excludedBy,
     excludedAt: data.excludedAt ? admin.firestore.Timestamp.fromDate(data.excludedAt) : undefined,
     excludedObservation: data.excludedObservation,
-    publicationTerms: data.publicationTerms,
   };
 
   Object.keys(firestoreData).forEach((key) => {
