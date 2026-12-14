@@ -177,8 +177,6 @@ final Map<String, String> esEsTranslation = {
   LocaleKeys.couldNotOpenChat: 'No se pudo abrir el chat.',
   LocaleKeys.services: 'Servicios',
   LocaleKeys.pageUnderDevelopment: 'Página en desarrollo',
-  LocaleKeys.couldNotOpenLink: 'No se pudo abrir el enlace',
-  LocaleKeys.openingLinkNewTab: 'Abriendo el enlace en una nueva pestaña...',
 
   // ===== Administração e papéis =====
   LocaleKeys.manageUsers: 'Gestionar usuarios',

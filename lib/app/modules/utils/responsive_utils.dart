@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Classe utilitária para cálculos de responsividade
@@ -11,9 +10,8 @@ class ResponsiveUtils {
       double screenWidth, double screenHeight) {
     final bool isPortrait = screenHeight > screenWidth;
     final bool isLandscape = !isPortrait;
-    final bool isWeb = kIsWeb;
 
-    return isWeb || (isLandscape && screenWidth > 700);
+    return isLandscape && screenWidth > 700;
   }
 
   /// Detecta se é um tablet baseado na largura da tela

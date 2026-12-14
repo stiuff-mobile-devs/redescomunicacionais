@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, kIsWeb, TargetPlatform;
+    show defaultTargetPlatform, TargetPlatform;
 
 /// Default [FirebaseOptions] for use with your Firebase apps.
 ///
@@ -15,10 +15,8 @@ import 'package:flutter/foundation.dart'
 /// );
 /// ```
 class DefaultFirebaseOptions {
+  // A versão Web foi descontinuada: o app roda só no Android e no iOS
   static FirebaseOptions get currentPlatform {
-    if (kIsWeb) {
-      return web;
-    }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
@@ -45,16 +43,6 @@ class DefaultFirebaseOptions {
         );
     }
   }
-
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCwVD8EIzUf6Ootp_HWpzs_vhGW9wmoLOI',
-    appId: '1:792922518433:web:96a1cf1e3bbc23e0c891e0',
-    messagingSenderId: '792922518433',
-    projectId: 'redescomunicacionais',
-    authDomain: 'redescomunicacionais.firebaseapp.com',
-    storageBucket: 'redescomunicacionais.firebasestorage.app',
-    measurementId: 'G-66ZBD4W7PG',
-  );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBO5t2GpdYhX_fQPbHc4YNOK--d6a3qekk',

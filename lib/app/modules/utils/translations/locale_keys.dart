@@ -205,8 +205,6 @@ abstract class LocaleKeys {
   static const couldNotOpenChat = 'Não foi possível abrir o chat.';
   static const services = 'Serviços';
   static const pageUnderDevelopment = 'Página em desenvolvimento';
-  static const couldNotOpenLink = 'Não foi possível abrir o link';
-  static const openingLinkNewTab = 'Abrindo link em nova aba...';
 
   // ===========================================================================
   // ADMINISTRAÇÃO E PAPÉIS

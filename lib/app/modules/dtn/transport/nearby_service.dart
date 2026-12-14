@@ -51,7 +51,7 @@ class NearbyService extends GetxService {
   static const Duration _announceDelay = Duration(seconds: 2);
 
   // O Nearby Connections só existe no Android
-  bool get isSupported => !kIsWeb && Platform.isAndroid;
+  bool get isSupported => Platform.isAndroid;
 
   // Eventos para o painel do usuário (o debugPrint continua para o log técnico)
   final DtnActivity activity = DtnActivity();

@@ -179,8 +179,6 @@ final Map<String, String> ptBrTranslation = {
   LocaleKeys.couldNotOpenChat: 'Não foi possível abrir o chat.',
   LocaleKeys.services: 'Serviços',
   LocaleKeys.pageUnderDevelopment: 'Página em desenvolvimento',
-  LocaleKeys.couldNotOpenLink: 'Não foi possível abrir o link',
-  LocaleKeys.openingLinkNewTab: 'Abrindo link em nova aba...',
 
   // ===== Administração e papéis =====
   LocaleKeys.manageUsers: 'Gerenciar usuários',

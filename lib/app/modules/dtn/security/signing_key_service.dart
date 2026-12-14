@@ -61,7 +61,6 @@ class SigningKeyService {
 
   // Nome do aparelho mostrado na lista (sistema do aparelho)
   static String deviceName() {
-    if (kIsWeb) return 'Web';
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return 'Android';

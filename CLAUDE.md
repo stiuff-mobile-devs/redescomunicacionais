@@ -4,7 +4,7 @@ Responda sempre em **português (PT-BR)**.
 
 ## Visão geral
 
-**Redes Comunicacionais Locais (RCL)** — app Flutter (Android, iOS e Web) para produção e circulação colaborativa de notícias locais em cidades com menos de 10 mil habitantes no interior do RJ, onde a internet é instável. Projeto de TCC (UFF).
+**Redes Comunicacionais Locais (RCL)** — app Flutter (Android e iOS; a versão Web foi descontinuada) para produção e circulação colaborativa de notícias locais em cidades com menos de 10 mil habitantes no interior do RJ, onde a internet é instável. Projeto de TCC (UFF).
 
 As notícias são assinadas digitalmente (RSA) e circulam offline entre dispositivos por uma **DTN** (*Delay-Tolerant Network*, com *epidemic routing*, via Nearby Connections; na interface: "troca entre aparelhos"), além de serem sincronizadas com o Firebase quando há internet. **Assuma sempre que o dispositivo pode estar offline.**
 
