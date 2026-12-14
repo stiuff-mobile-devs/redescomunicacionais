@@ -16,7 +16,7 @@ class NewsProvider {
   final FirebaseFunctions _functions = FirebaseFunctions
       .instanceFor(region: 'southamerica-east1');
   late final OfflinePackageService offlinePackageService = OfflinePackageService();
-  final String collectionPath = "news_test";
+  final String collectionPath = "news";
   final String publicKeyPackageKey = "publicKeyPackage";
   final String publicKeyPackagePath = "public_key_packages";
   final String collectionPackageNews = "news_packages";
