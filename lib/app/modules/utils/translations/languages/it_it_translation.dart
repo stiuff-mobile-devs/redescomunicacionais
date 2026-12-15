@@ -298,50 +298,12 @@ final Map<String, String> itItTranslation = {
   LocaleKeys.signatureNotActiveTitle: 'La tua firma non è ancora attiva',
   LocaleKeys.signatureMissingMessage:
       'Per inviare, approvare o rifiutare articoli, attiva la tua firma digitale su questo dispositivo. Basta farlo una volta.',
-  LocaleKeys.signatureRemovedTitle:
-      'La firma di questo dispositivo è stata rimossa',
-  LocaleKeys.signatureRemovedMessage:
-      'Questo dispositivo è uscito dall\'elenco dei dispositivi che firmano per te. Riattivala se vuoi tornare a firmare da qui.',
-  LocaleKeys.signatureLimitTitle:
-      'Hai già @max dispositivi con firma',
-  LocaleKeys.signatureLimitMessage:
-      'Per firmare da questo dispositivo, rimuovi dall\'elenco uno che non usi più.',
   LocaleKeys.signatureOfflineMessage:
       'Connettiti a internet per attivare la tua firma. Nel frattempo puoi salvare bozze.',
   LocaleKeys.activateSignature: 'Attiva firma',
   LocaleKeys.signatureActivated: 'Firma attivata su questo dispositivo!',
   LocaleKeys.signatureActivationError:
       'Non è stato possibile attivare la firma ora. Riprova tra qualche istante.',
-  LocaleKeys.signingDevicesTitle: 'Dispositivi con firma',
-  LocaleKeys.viewSigningDevices: 'Vedi dispositivi',
-  LocaleKeys.signingDevicesProfileInfo:
-      'Guarda quali dispositivi firmano articoli per te e rimuovi quelli che non usi più.',
-  LocaleKeys.signingDevicesOwnIntro:
-      'Fino a @max dispositivi possono firmare articoli per te. Rimuovi quelli che non usi più o che hai perso.',
-  LocaleKeys.signingDevicesAdminIntro:
-      'Dispositivi che firmano articoli per @email.',
-  LocaleKeys.thisDevice: 'Questo dispositivo',
-  LocaleKeys.legacyDeviceName: 'Dispositivo con una versione vecchia dell\'app',
-  LocaleKeys.deviceActivatedOn: 'Attivato il @date',
-  LocaleKeys.removeDevice: 'Rimuovi dispositivo',
-  LocaleKeys.removeDeviceConfirmTitle: 'Rimuovere questo dispositivo?',
-  LocaleKeys.removeDeviceConfirmMessage:
-      'Smetterà di firmare articoli. Gli articoli che ha già firmato restano validi.',
-  LocaleKeys.deviceRemovedSuccess: 'Dispositivo rimosso.',
-  LocaleKeys.deviceRemoveError:
-      'Non è stato possibile rimuovere il dispositivo ora.',
-  LocaleKeys.signingDevicesLoadError:
-      'Non è stato possibile caricare i dispositivi. Controlla internet e riprova.',
-  LocaleKeys.noSigningDevices: 'Nessun dispositivo con firma.',
-  LocaleKeys.tryAgain: 'Riprova',
-  LocaleKeys.keysPackageUpdatedAt:
-      'Chiavi di firma aggiornate il @date',
-  LocaleKeys.keysPackageMissing:
-      'Questo dispositivo non ha ancora ricevuto le chiavi di firma.',
-  LocaleKeys.signatureFeatureUnavailable:
-      'Questa funzione non è ancora disponibile. Sarà attivata a breve.',
-  LocaleKeys.signatureUnavailableMessage:
-      'L\'attivazione della firma non è ancora disponibile. Sarà attivata a breve. Nel frattempo puoi salvare bozze.',
   LocaleKeys.draftCopyHint:
       'Questo articolo è già stato inviato. "Salva bozza" conserva una copia solo su questo dispositivo; la versione inviata cambia solo quando la invii per la revisione.',
   LocaleKeys.newsSentForReview: 'Articolo inviato per la revisione con successo!',

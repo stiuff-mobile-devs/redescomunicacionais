@@ -298,50 +298,12 @@ final Map<String, String> esEsTranslation = {
   LocaleKeys.signatureNotActiveTitle: 'Tu firma todavía no está activa',
   LocaleKeys.signatureMissingMessage:
       'Para enviar, aprobar o rechazar artículos, activa tu firma digital en este dispositivo. Solo hace falta hacerlo una vez.',
-  LocaleKeys.signatureRemovedTitle:
-      'La firma de este dispositivo fue eliminada',
-  LocaleKeys.signatureRemovedMessage:
-      'Este dispositivo salió de la lista de dispositivos que firman por ti. Actívala de nuevo si quieres volver a firmar desde él.',
-  LocaleKeys.signatureLimitTitle:
-      'Ya tienes @max dispositivos con firma',
-  LocaleKeys.signatureLimitMessage:
-      'Para firmar desde este dispositivo, elimina de la lista uno que ya no uses.',
   LocaleKeys.signatureOfflineMessage:
       'Conéctate a internet para activar tu firma. Mientras tanto, puedes guardar borradores.',
   LocaleKeys.activateSignature: 'Activar firma',
   LocaleKeys.signatureActivated: '¡Firma activada en este dispositivo!',
   LocaleKeys.signatureActivationError:
       'No fue posible activar la firma ahora. Inténtalo de nuevo en unos instantes.',
-  LocaleKeys.signingDevicesTitle: 'Dispositivos con firma',
-  LocaleKeys.viewSigningDevices: 'Ver dispositivos',
-  LocaleKeys.signingDevicesProfileInfo:
-      'Mira qué dispositivos firman artículos por ti y elimina los que ya no usas.',
-  LocaleKeys.signingDevicesOwnIntro:
-      'Hasta @max dispositivos pueden firmar artículos por ti. Elimina los que ya no usas o perdiste.',
-  LocaleKeys.signingDevicesAdminIntro:
-      'Dispositivos que firman artículos por @email.',
-  LocaleKeys.thisDevice: 'Este dispositivo',
-  LocaleKeys.legacyDeviceName: 'Dispositivo con una versión antigua de la app',
-  LocaleKeys.deviceActivatedOn: 'Activado el @date',
-  LocaleKeys.removeDevice: 'Eliminar dispositivo',
-  LocaleKeys.removeDeviceConfirmTitle: '¿Eliminar este dispositivo?',
-  LocaleKeys.removeDeviceConfirmMessage:
-      'Dejará de firmar artículos. Los artículos que ya firmó siguen siendo válidos.',
-  LocaleKeys.deviceRemovedSuccess: 'Dispositivo eliminado.',
-  LocaleKeys.deviceRemoveError:
-      'No fue posible eliminar el dispositivo ahora.',
-  LocaleKeys.signingDevicesLoadError:
-      'No fue posible cargar los dispositivos. Revisa tu internet e inténtalo de nuevo.',
-  LocaleKeys.noSigningDevices: 'Ningún dispositivo con firma.',
-  LocaleKeys.tryAgain: 'Intentar de nuevo',
-  LocaleKeys.keysPackageUpdatedAt:
-      'Claves de firma actualizadas el @date',
-  LocaleKeys.keysPackageMissing:
-      'Este dispositivo todavía no recibió las claves de firma.',
-  LocaleKeys.signatureFeatureUnavailable:
-      'Esta función todavía no está disponible. Se habilitará pronto.',
-  LocaleKeys.signatureUnavailableMessage:
-      'La activación de la firma todavía no está disponible. Se habilitará pronto. Mientras tanto, puedes guardar borradores.',
   LocaleKeys.draftCopyHint:
       'Este artículo ya fue enviado. "Guardar borrador" guarda una copia solo en este dispositivo; la versión enviada solo cambia cuando lo envíes a revisión.',
   LocaleKeys.newsSentForReview: '¡Artículo enviado a revisión con éxito!',

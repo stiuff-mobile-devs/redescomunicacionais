@@ -88,7 +88,8 @@ Em um aparelho real, com a build de release, usando a coleção de produção.
 - [ ] Ninguém revisa a própria matéria; só o autor edita/exclui.
 - [ ] **Offline**: modo avião, fazer as ações acima, ver "salvo no aparelho"; ligar a internet e conferir que subiram.
 - [ ] Central da matéria: contadores e filtros; aviso de assinatura quando não há chave.
-- [ ] "Aparelhos com assinatura": lista e remoção (se as Functions já existirem).
+- [ ] Assinatura: o mesmo editor ativa em 2 aparelhos e os dois conseguem enviar/aprovar; as matérias dos dois aparecem verificadas.
+- [ ] Usuário comum (`user`) não gera chave nem vê o aviso de assinatura.
 - [ ] Admin: troca de cargo.
 - [ ] Troca de idioma (pt, en, es, it).
 - [ ] Aviso de atualização (Remote Config) aparece quando a versão está abaixo de `latest_version`.

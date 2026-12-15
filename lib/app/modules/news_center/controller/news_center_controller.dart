@@ -27,8 +27,8 @@ class NewsCenterController extends GetxController {
     _newsController = Get.find<NewsController>();
     unawaited(refreshKeyState());
 
-    // Internet voltou ou caiu: confere de novo (e ativa sozinho se a conta
-    // nunca teve chave)
+    // Internet voltou ou caiu: confere de novo (e ativa sozinho se este
+    // aparelho ainda não tem chave)
     if (Get.isRegistered<ConnectionsController>()) {
       _internetWorker = ever<bool>(
           Get.find<ConnectionsController>().isInternetConnected,
@@ -48,17 +48,6 @@ class NewsCenterController extends GetxController {
       keyState.value != SigningKeyState.notAllowed &&
       keyState.value != SigningKeyState.active;
 
-  // Mostra o atalho "Aparelhos com assinatura"? (editor/admin)
-  bool get showDevicesLink => keyState.value != SigningKeyState.notAllowed;
-
-  int get maxDevices => SigningKeyService.lastAccountStatus?.maxDevices ?? 3;
-
-  // Lista de aparelhos; ao voltar, confere de novo (pode ter liberado vaga)
-  Future<void> openSigningDevices() async {
-    await Get.toNamed(Routes.SIGNING_DEVICES);
-    await refreshKeyState();
-  }
-
   Future<void> refreshKeyState({bool autoActivate = false}) async {
     if (activating.value) return;
     if (autoActivate) {
@@ -67,13 +56,13 @@ class NewsCenterController extends GetxController {
     keyState.value = await _signingKeys.checkStatus();
   }
 
-  // Botão "Ativar assinatura" (aparelho sem chave ou removido)
+  // Botão "Ativar assinatura" (aparelho sem chave, com internet)
   Future<void> activateSignature() async {
     if (activating.value) return;
 
     activating.value = true;
     try {
-      final bool ok = await _signingKeys.activateOnThisDevice();
+      final bool ok = await _signingKeys.ensureKeyForCurrentUser();
       if (ok) {
         AppPopups.success(LocaleKeys.signatureActivated.tr);
       } else {

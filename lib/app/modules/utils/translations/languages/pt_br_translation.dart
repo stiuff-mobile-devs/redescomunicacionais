@@ -300,50 +300,12 @@ final Map<String, String> ptBrTranslation = {
   LocaleKeys.signatureNotActiveTitle: 'Sua assinatura ainda não está ativa',
   LocaleKeys.signatureMissingMessage:
       'Para enviar, aprovar ou rejeitar matérias, ative sua assinatura digital neste aparelho. Só precisa ser feito uma vez.',
-  LocaleKeys.signatureRemovedTitle:
-      'A assinatura deste aparelho foi removida',
-  LocaleKeys.signatureRemovedMessage:
-      'Este aparelho saiu da lista de aparelhos que assinam por você. Ative de novo se quiser voltar a assinar por ele.',
-  LocaleKeys.signatureLimitTitle:
-      'Você já tem @max aparelhos com assinatura',
-  LocaleKeys.signatureLimitMessage:
-      'Para assinar por este aparelho, remova da lista um aparelho que você não usa mais.',
   LocaleKeys.signatureOfflineMessage:
       'Conecte-se à internet para ativar sua assinatura. Enquanto isso, você pode salvar rascunhos.',
   LocaleKeys.activateSignature: 'Ativar assinatura',
   LocaleKeys.signatureActivated: 'Assinatura ativada neste aparelho!',
   LocaleKeys.signatureActivationError:
       'Não foi possível ativar a assinatura agora. Tente de novo em instantes.',
-  LocaleKeys.signingDevicesTitle: 'Aparelhos com assinatura',
-  LocaleKeys.viewSigningDevices: 'Ver aparelhos',
-  LocaleKeys.signingDevicesProfileInfo:
-      'Veja quais aparelhos assinam matérias por você e remova os que não usa mais.',
-  LocaleKeys.signingDevicesOwnIntro:
-      'Até @max aparelhos podem assinar matérias por você. Remova os que você não usa mais ou perdeu.',
-  LocaleKeys.signingDevicesAdminIntro:
-      'Aparelhos que assinam matérias por @email.',
-  LocaleKeys.thisDevice: 'Este aparelho',
-  LocaleKeys.legacyDeviceName: 'Aparelho com versão antiga do app',
-  LocaleKeys.deviceActivatedOn: 'Ativado em @date',
-  LocaleKeys.removeDevice: 'Remover aparelho',
-  LocaleKeys.removeDeviceConfirmTitle: 'Remover este aparelho?',
-  LocaleKeys.removeDeviceConfirmMessage:
-      'Ele deixará de assinar matérias. As matérias que ele já assinou continuam valendo.',
-  LocaleKeys.deviceRemovedSuccess: 'Aparelho removido.',
-  LocaleKeys.deviceRemoveError:
-      'Não foi possível remover o aparelho agora.',
-  LocaleKeys.signingDevicesLoadError:
-      'Não foi possível carregar os aparelhos. Verifique a internet e tente de novo.',
-  LocaleKeys.noSigningDevices: 'Nenhum aparelho com assinatura.',
-  LocaleKeys.tryAgain: 'Tentar de novo',
-  LocaleKeys.keysPackageUpdatedAt:
-      'Chaves de assinatura atualizadas em @date',
-  LocaleKeys.keysPackageMissing:
-      'Este aparelho ainda não recebeu as chaves de assinatura.',
-  LocaleKeys.signatureFeatureUnavailable:
-      'Este recurso ainda não está disponível. Ele será liberado em breve.',
-  LocaleKeys.signatureUnavailableMessage:
-      'A ativação da assinatura ainda não está disponível. Ela será liberada em breve. Enquanto isso, você pode salvar rascunhos.',
   LocaleKeys.draftCopyHint:
       'Esta matéria já foi enviada. "Salvar rascunho" guarda uma cópia só neste aparelho; a versão enviada só muda quando você enviar para revisão.',
   LocaleKeys.newsSentForReview: 'Matéria enviada para análise com sucesso!',

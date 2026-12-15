@@ -295,50 +295,12 @@ final Map<String, String> enUsTranslation = {
   LocaleKeys.signatureNotActiveTitle: 'Your signature is not active yet',
   LocaleKeys.signatureMissingMessage:
       'To send, approve or reject articles, activate your digital signature on this device. You only need to do this once.',
-  LocaleKeys.signatureRemovedTitle:
-      'The signature on this device was removed',
-  LocaleKeys.signatureRemovedMessage:
-      'This device was taken off the list of devices that sign for you. Activate it again if you want to sign from it.',
-  LocaleKeys.signatureLimitTitle:
-      'You already have @max devices with a signature',
-  LocaleKeys.signatureLimitMessage:
-      'To sign from this device, remove from the list a device you no longer use.',
   LocaleKeys.signatureOfflineMessage:
       'Connect to the internet to activate your signature. Meanwhile, you can save drafts.',
   LocaleKeys.activateSignature: 'Activate signature',
   LocaleKeys.signatureActivated: 'Signature activated on this device!',
   LocaleKeys.signatureActivationError:
       'Could not activate the signature right now. Please try again in a moment.',
-  LocaleKeys.signingDevicesTitle: 'Devices with a signature',
-  LocaleKeys.viewSigningDevices: 'View devices',
-  LocaleKeys.signingDevicesProfileInfo:
-      'See which devices sign articles for you and remove the ones you no longer use.',
-  LocaleKeys.signingDevicesOwnIntro:
-      'Up to @max devices can sign articles for you. Remove the ones you no longer use or have lost.',
-  LocaleKeys.signingDevicesAdminIntro:
-      'Devices that sign articles for @email.',
-  LocaleKeys.thisDevice: 'This device',
-  LocaleKeys.legacyDeviceName: 'Device with an old version of the app',
-  LocaleKeys.deviceActivatedOn: 'Activated on @date',
-  LocaleKeys.removeDevice: 'Remove device',
-  LocaleKeys.removeDeviceConfirmTitle: 'Remove this device?',
-  LocaleKeys.removeDeviceConfirmMessage:
-      'It will stop signing articles. The articles it already signed remain valid.',
-  LocaleKeys.deviceRemovedSuccess: 'Device removed.',
-  LocaleKeys.deviceRemoveError:
-      'Could not remove the device right now.',
-  LocaleKeys.signingDevicesLoadError:
-      'Could not load the devices. Check your internet and try again.',
-  LocaleKeys.noSigningDevices: 'No devices with a signature.',
-  LocaleKeys.tryAgain: 'Try again',
-  LocaleKeys.keysPackageUpdatedAt:
-      'Signature keys updated on @date',
-  LocaleKeys.keysPackageMissing:
-      'This device has not received the signature keys yet.',
-  LocaleKeys.signatureFeatureUnavailable:
-      'This feature is not available yet. It will be released soon.',
-  LocaleKeys.signatureUnavailableMessage:
-      'Signature activation is not available yet. It will be released soon. Meanwhile, you can save drafts.',
   LocaleKeys.draftCopyHint:
       'This article has already been sent. "Save draft" keeps a copy only on this device; the sent version only changes when you send it for review.',
   LocaleKeys.newsSentForReview: 'Article sent for review successfully!',

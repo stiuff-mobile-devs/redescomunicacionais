@@ -85,21 +85,6 @@ class NewsCenterPage extends GetView<NewsCenterController> {
                               LocaleKeys.viewDeletedSubtitle.tr),
                         ],
                       ),
-                      // Atalho para a lista de aparelhos com assinatura
-                      Obx(() => controller.showDevicesLink
-                          ? Padding(
-                              padding: const EdgeInsets.only(top: 14),
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: OutlinedButton.icon(
-                                  onPressed: controller.openSigningDevices,
-                                  icon: const Icon(Icons.devices_rounded),
-                                  label: Text(
-                                      LocaleKeys.signingDevicesTitle.tr),
-                                ),
-                              ),
-                            )
-                          : const SizedBox.shrink()),
                     ],
                   ),
                 ),
@@ -207,33 +192,15 @@ class _SignatureNotice extends StatelessWidget {
     final Color accent = AppTone.warning.color;
 
     return Obx(() {
-      final SigningKeyState state = controller.keyState.value;
-      // Sem botão: sem internet ou recurso ainda não liberado na API
-      final bool offline = state == SigningKeyState.offline ||
-          state == SigningKeyState.unavailable;
-      final bool limit = state == SigningKeyState.limitReached;
+      // Sem internet: só o texto, sem botão (gerar a chave exige internet)
+      final bool offline =
+          controller.keyState.value == SigningKeyState.offline;
       final bool busy = controller.activating.value;
 
-      final String title;
-      final String message;
-      switch (state) {
-        case SigningKeyState.removed:
-          title = LocaleKeys.signatureRemovedTitle.tr;
-          message = LocaleKeys.signatureRemovedMessage.tr;
-        case SigningKeyState.limitReached:
-          title = LocaleKeys.signatureLimitTitle
-              .trParams({'max': '${controller.maxDevices}'});
-          message = LocaleKeys.signatureLimitMessage.tr;
-        case SigningKeyState.offline:
-          title = LocaleKeys.signatureNotActiveTitle.tr;
-          message = LocaleKeys.signatureOfflineMessage.tr;
-        case SigningKeyState.unavailable:
-          title = LocaleKeys.signatureNotActiveTitle.tr;
-          message = LocaleKeys.signatureUnavailableMessage.tr;
-        default:
-          title = LocaleKeys.signatureNotActiveTitle.tr;
-          message = LocaleKeys.signatureMissingMessage.tr;
-      }
+      final String title = LocaleKeys.signatureNotActiveTitle.tr;
+      final String message = offline
+          ? LocaleKeys.signatureOfflineMessage.tr
+          : LocaleKeys.signatureMissingMessage.tr;
 
       return Container(
         width: double.infinity,
@@ -250,11 +217,7 @@ class _SignatureNotice extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  state == SigningKeyState.unavailable
-                      ? Icons.schedule_rounded
-                      : offline
-                          ? Icons.wifi_off_rounded
-                          : Icons.draw_rounded,
+                  offline ? Icons.wifi_off_rounded : Icons.draw_rounded,
                   color: accent,
                   size: 28,
                 ),
@@ -285,19 +248,7 @@ class _SignatureNotice extends StatelessWidget {
                 ),
               ],
             ),
-            // No limite: abre a lista para remover um aparelho
-            if (limit) ...[
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.icon(
-                  onPressed: controller.openSigningDevices,
-                  style: FilledButton.styleFrom(backgroundColor: accent),
-                  icon: const Icon(Icons.devices_rounded),
-                  label: Text(LocaleKeys.viewSigningDevices.tr),
-                ),
-              ),
-            ] else if (!offline) ...[
+            if (!offline) ...[
               const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerRight,
