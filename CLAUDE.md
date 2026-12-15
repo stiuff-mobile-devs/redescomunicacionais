@@ -43,7 +43,8 @@ modules/utils/   módulo de utilitários compartilhados (não é uma tela)
 - `popups/` — `AppPopups` (snackbars, diálogos, bottom sheets, carregamento)
 - `app_bar/` — `AppBars` (AppBar padrão com degradê) e `AppTone` (tom de cor de cada tela)
 - `translations/` — `LocaleKeys`, dicionários e `AppTranslation`
-- `theme/`, `components/`, `widgets/`, `responsive_utils.dart`
+- `theme/`, `components/`, `widgets/`
+- `responsive_utils.dart` e `widgets/adaptive_two_pane.dart`, `adaptive_grid.dart`, `max_width_box.dart` — layout horizontal (ver regra 8)
 - `news/` (categorias, tipos, status, cidades, `NewsLabels`, `NewsListMode`), `user/` (`UserRoles`), `dashboard/` (`menu_drawer`)
 
 Cada módulo em `modules/<nome>/` segue o padrão:
@@ -206,6 +207,7 @@ Ao mudar um modelo Hive, não reaproveite `@HiveField` removidos e rode o `build
 
 1. **Rode `flutter analyze`** após alterar código Dart e corrija os problemas introduzidos.
 2. **Não faça commit nem push** sem pedido explícito. Nunca trabalhe direto em `main` ou `develop`.
+   - **Não rode o app para testar** (`flutter run`, instalar APK, emulador ou aparelho): quem testa no app é o usuário. Verifique só com `flutter analyze` e `flutter test`, e diga no final o que vale ele testar.
 3. **Textos visíveis ao usuário** nunca ficam fixos no código: use o GetX com as chaves tipadas de `modules/utils/translations/locale_keys.dart`.
    - Cada chave é uma constante com nome em inglês e **valor = a frase em português** (ex.: `static const newsApprovedSuccess = 'Matéria aprovada com sucesso!';`). Os valores precisam ser únicos.
    - Uso: `LocaleKeys.cancel.tr`. Nunca use `'texto'.tr` com string solta.
@@ -227,3 +229,10 @@ Ao mudar um modelo Hive, não reaproveite `@HiveField` removidos e rode o `build
    - Para um tom novo, adicione-o em `AppTone` (e reaproveite a cor em outros destaques da tela, como os cards da central).
 6. **Não quebre a segurança**: nunca exponha a chave privada, nunca desative a verificação de assinatura nem aceite pacotes de chaves sem validar com a chave pública da API.
 7. **Não quebre a compatibilidade da DTN**: mudanças em `NewsPackageModel`, `PublicKeyPackage` ou no handshake devem continuar legíveis por versões antigas do app e pelas Functions.
+8. **Layout horizontal: cada seção é escrita uma vez só.** Os tablets são usados deitados, e o celular deitado segue o mesmo layout. A única regra é `ResponsiveUtils.isLandscape(context)`; não crie `isTablet ? x : y`, `_buildHorizontal...`/`_buildVertical...` nem cálculos de tamanho por tela.
+   - Duas colunas: `AdaptiveTwoPane` (empilha em pé; `independentScroll: true` dá rolagem própria a cada coluna). Formulários usam um scroll só, por causa do teclado.
+   - Cards e listas: `AdaptiveGrid` (colunas pela largura disponível; não rola sozinha).
+   - Tela simples: `MaxWidthBox`.
+   - Não use `OrientationBuilder` (o teclado aberto muda o resultado) nem trave a rotação (o Android recente ignora em telas grandes).
+   - Menu da Home (`MenuPage`): lista única de itens em `_buildItems`; `isFixed` só troca a moldura (gaveta em pé, painel fixo deitado).
+   - Tela nova ou alterada: inclua em `test/landscape_pages_test.dart` e rode `flutter test`. Com `LAYOUT_SHOTS=<pasta>` o teste salva um PNG de cada tela.

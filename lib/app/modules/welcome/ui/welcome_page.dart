@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:redescomunicacionais/app/routes/app_routes.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/max_width_box.dart';
 
 class WelcomePage extends StatefulWidget {
   const WelcomePage({super.key});
@@ -63,14 +64,15 @@ class _WelcomePageState extends State<WelcomePage>
     return Scaffold(
       body: SafeArea(
         child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
+          // Centralizado; rola se não couber (celular deitado)
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
             child: FadeTransition(
               opacity: _fadeAnimation,
               child: SlideTransition(
                 position: _slideAnimation,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: MaxWidthBox(child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       LocaleKeys.welcomeTitle.tr,
@@ -105,7 +107,7 @@ class _WelcomePageState extends State<WelcomePage>
                       ),
                     ),
                   ],
-                ),
+                )),
               ),
             ),
           ),

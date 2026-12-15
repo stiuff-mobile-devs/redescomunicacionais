@@ -6,6 +6,7 @@ import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/user/userRoles.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/app_translations.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_two_pane.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/blinking_loading_icon.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/city_selector_widget.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/user_avatar.dart';
@@ -387,15 +388,20 @@ class _UserPageState extends State {
               user.role == UserRoles.editor || user.role == UserRoles.admin;
 
           return SafeArea(
-            child: SingleChildScrollView(
+            child: AdaptiveTwoPane(
+              independentScroll: true,
               padding: const EdgeInsets.all(16),
-              child: Column(
+              start: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _buildHeader(context, user),
                   const SizedBox(height: 20),
                   _buildNameCard(context, user),
-                  const SizedBox(height: 16),
+                ],
+              ),
+              end: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   _buildFavoriteCityCard(context, user),
                   if (canOperateCities) ...[
                     const SizedBox(height: 16),

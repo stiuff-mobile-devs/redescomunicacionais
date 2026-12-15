@@ -6,6 +6,7 @@ import 'package:redescomunicacionais/app/modules/utils/theme/color_pallete.dart'
 import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_tones.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/max_width_box.dart';
 
 class ConnectionsPage extends GetView<ConnectionsController> {
   const ConnectionsPage({super.key});
@@ -54,11 +55,11 @@ class ConnectionsPage extends GetView<ConnectionsController> {
           24,
         ),
         children: [
-          _buildConnectionsHeader(context),
+          MaxWidthBox(child: _buildConnectionsHeader(context)),
 
           const SizedBox(height: 16),
 
-          _buildInternetConnectionCard(context),
+          MaxWidthBox(child: _buildInternetConnectionCard(context)),
 
           const SizedBox(height: 12),
         ],
@@ -106,6 +107,7 @@ class ConnectionsPage extends GetView<ConnectionsController> {
         vertical: 14,
       ),
       decoration: _cardDecoration(context, radius: 14),
+      width: double.infinity,
       child: Text(
         LocaleKeys.connectionsDescription.tr,
         style: TextStyle(

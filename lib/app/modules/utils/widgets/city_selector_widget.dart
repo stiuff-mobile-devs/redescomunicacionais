@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_tones.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_grid.dart';
 
 // Seletor de cidade usado na Home, no Perfil (cidade favorita) e no Admin.
 // - title/subtitle: cabeçalho que rola junto com a lista
@@ -44,9 +45,15 @@ class CitySelectorWidget extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         if (title != null) _buildHeader(context),
-        if (onAllCitiesSelected != null) _buildAllCitiesCard(context),
-        for (final entry in cityEntries)
-          _buildCityCard(context, entry.key, entry.value),
+        AdaptiveGrid(
+          minItemWidth: 260,
+          itemHeight: (_) => _cardHeight,
+          children: [
+            if (onAllCitiesSelected != null) _buildAllCitiesCard(context),
+            for (final entry in cityEntries)
+              _buildCityCard(context, entry.key, entry.value),
+          ],
+        ),
       ],
     );
   }
@@ -107,26 +114,21 @@ class CitySelectorWidget extends StatelessWidget {
   }) {
     final bool isLight = Theme.of(context).brightness == Brightness.light;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: Colors.transparent,
-        elevation: 3,
-        shadowColor: Colors.black38,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(_radius),
-          side: BorderSide(
-            color: isLight
-                ? Theme.of(context).colorScheme.outlineVariant
-                : Colors.white24,
-          ),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(height: _cardHeight, child: child),
+    // Altura e espaço entre os cards vêm da AdaptiveGrid
+    return Material(
+      color: Colors.transparent,
+      elevation: 3,
+      shadowColor: Colors.black38,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_radius),
+        side: BorderSide(
+          color: isLight
+              ? Theme.of(context).colorScheme.outlineVariant
+              : Colors.white24,
         ),
       ),
+      child: InkWell(onTap: onTap, child: child),
     );
   }
 

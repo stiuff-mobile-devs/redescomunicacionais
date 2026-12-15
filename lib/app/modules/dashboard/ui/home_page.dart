@@ -23,217 +23,104 @@ class HomePage extends GetView<HomeController> {
     final routeArgs = ModalRoute.of(context)?.settings.arguments;
     final bool isEditorial = routeArgs is Map && routeArgs['editorial'] == true;
 
-    // Lógicas de responsividade
-    final Size screenSize = MediaQuery.of(context).size;
-    final double screenWidth = screenSize.width;
-    final double screenHeight = screenSize.height;
-    final bool isTablet = ResponsiveUtils.isTablet(screenWidth);
-    // O modo editorial usa sempre o layout vertical (o menu lateral é do feed)
-    final bool useHorizontalLayout = !isEditorial &&
-        ResponsiveUtils.shouldUseHorizontalLayout(screenWidth, screenHeight);
-
-    double appBarTitleSize = ResponsiveUtils.calculateAppBarTitleSize(
-        screenWidth, isTablet, useHorizontalLayout).clamp(16.0, 24.0);
-    double iconSize = ResponsiveUtils.calculateIconSize(screenWidth, isTablet).clamp(20.0, 28.0);
-
-    final theme = Theme.of(context);
+    // Aparelho deitado: menu fixo ao lado das notícias, no lugar da gaveta.
+    // O modo editorial não tem menu (volta para a central pela seta).
+    final bool showFixedMenu =
+        !isEditorial && ResponsiveUtils.isLandscape(context);
 
     return Scaffold(
       appBar: isEditorial
-          ? _buildEditorialAppBar(iconSize)
-          : useHorizontalLayout
-              ? null
-              : AppBars.build(
-                  title: LocaleKeys.appShortName.tr,
-                  centerTitle: false,
-                  actions: [
-                    _buildConnectionAction(iconSize),
-                    IconButton(
-                      tooltip: LocaleKeys.filterNews.tr,
-                      icon: const Icon(Icons.search),
-                      onPressed: controller.openNewsFilter,
-                    ),
-                    IconButton(
-                      tooltip: LocaleKeys.userGuide.tr,
-                      icon: const Icon(Icons.help_outline),
-                      onPressed: controller.goUserGuide,
-                    ),
-                  ],
+          ? _buildEditorialAppBar()
+          : AppBars.build(
+              title: LocaleKeys.appShortName.tr,
+              centerTitle: false,
+              actions: [
+                _buildConnectionAction(),
+                IconButton(
+                  tooltip: LocaleKeys.filterNews.tr,
+                  icon: const Icon(Icons.search),
+                  onPressed: controller.openNewsFilter,
                 ),
-      drawer: !useHorizontalLayout && !isEditorial ? MenuPage() : null,
+                IconButton(
+                  tooltip: LocaleKeys.userGuide.tr,
+                  icon: const Icon(Icons.help_outline),
+                  onPressed: controller.goUserGuide,
+                ),
+              ],
+            ),
+      drawer: !isEditorial && !showFixedMenu ? const MenuPage() : null,
+      body: Container(
+        decoration: Get.find<ThemeController>().isLight
+            ? BoxDecoration(color: Theme.of(context).scaffoldBackgroundColor)
+            : BoxDecoration(gradient: AppColors.darkBlueToBlackGradient()),
+        // Só as laterais: recorte da câmera com o celular deitado
+        child: SafeArea(
+          top: false,
+          bottom: false,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (showFixedMenu) const MenuPage(isFixed: true),
+              // A chave mantém a lista (e a posição dela) ao girar a tela.
+              // O refresh fica só aqui: rolar o menu não atualiza as notícias
+              Expanded(
+                key: const ValueKey('home-content'),
+                child: RefreshIndicator(
+                  onRefresh: () async {
+                    await controller.refreshDashboardData();
+                  },
+                  child: Obx(() => _buildContent(context, isEditorial)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-      body: RefreshIndicator(
-        onRefresh: () async {
-          await controller.refreshDashboardData();
+  // Conteúdo da Home (igual em pé e deitado): escolha de cidade ou notícias
+  Widget _buildContent(BuildContext context, bool isEditorial) {
+    if (!isEditorial && controller.selectedCity.value == null) {
+      return CitySelectorWidget(
+        title: LocaleKeys.chooseYourCity.tr,
+        subtitle: LocaleKeys.chooseYourCitySubtitle.tr,
+        // 'Todas' é o valor interno de "sem filtro"
+        onAllCitiesSelected: () => controller.updateSelectedCity('Todas'),
+        onCitySelected: (String cityName) {
+          debugPrint('Cidade selecionada na Home: $cityName');
+          controller.updateSelectedCity(cityName);
         },
-        child: Obx(() {
-          if (!isEditorial && controller.selectedCity.value == null) {
-            return Container(
-              width: double.infinity,
-              height: double.infinity,
-              decoration: Get.find<ThemeController>().isLight 
-              ? BoxDecoration(color: theme.scaffoldBackgroundColor)
-              : BoxDecoration(
-                gradient: AppColors.darkBlueToBlackGradient(),
-              ),
-              child: CitySelectorWidget(
-                title: LocaleKeys.chooseYourCity.tr,
-                subtitle: LocaleKeys.chooseYourCitySubtitle.tr,
-                // 'Todas' é o valor interno de "sem filtro"
-                onAllCitiesSelected: () =>
-                    controller.updateSelectedCity('Todas'),
-                onCitySelected: (String cityName) {
-                  debugPrint('Cidade selecionada na Home: $cityName');
-                  controller.updateSelectedCity(cityName);
-                },
-              ),
-            );
-          }
+      );
+    }
 
-          return useHorizontalLayout
-              ? _buildHorizontalLayout(
-                  context,
-                  screenWidth,
-                  screenHeight,
-                  isTablet,
-                  appBarTitleSize,
-                  iconSize,
-                )
-              : _buildVerticalLayout(context, isEditorial);
-        }),
-      ),
-    );
-  }
-
-  Widget _buildHorizontalLayout(
-    BuildContext context,
-    double screenWidth,
-    double screenHeight,
-    bool isTablet,
-    double appBarTitleSize,
-    double iconSize,
-  ) {
-    return Container(
-      decoration: Get.find<ThemeController>().isLight 
-      ? BoxDecoration(color: Theme.of(context).scaffoldBackgroundColor)
-      : BoxDecoration(
-        gradient: AppColors.darkBlueToBlackGradient(),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: screenWidth * (isTablet ? 0.25 : 0.2),
-            decoration: BoxDecoration(
-              color: Get.find<ThemeController>().isLight ? Colors.transparent : Colors.black.withOpacity(0.3),
-              border: Border(
-                right: BorderSide(
-                  color: Get.find<ThemeController>().isLight ? Colors.grey.shade300 : Colors.white.withOpacity(0.2),
-                  width: 1.0,
-                ),
-              ),
-            ),
-            child: Stack(
-              children: [
-                MenuPage(
-                  isHorizontal: true,
-                  iconSize: iconSize,
-                  isTablet: isTablet,
-                ),
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    padding: EdgeInsets.all(isTablet ? 15.0 : 10.0),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(
-                          color: Get.find<ThemeController>().isLight ? Colors.grey.shade300 : Colors.white.withOpacity(0.2),
-                          width: 1.0,
-                        ),
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        TextButton.icon(
-                          onPressed: () => controller.updateSelectedCity(null),
-                          icon: Icon(
-                            Icons.arrow_back, 
-                            color: Get.find<ThemeController>().isLight ? Colors.black54 : Colors.white70, 
-                            size: 16
-                          ),
-                          label: Text(
-                            LocaleKeys.changeCity.tr,
-                            style: TextStyle(
-                              fontSize: isTablet ? 12.0 : 10.0,
-                              color: Get.find<ThemeController>().isLight ? Colors.black87 : Colors.white.withOpacity(0.8),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                _buildCityIndicatorHeader(context),
-                Expanded(
-                  child: NewsWidgets(
-                    key: ValueKey(controller.recreateKey),
-                    selectedCity: controller.selectedCity.value,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildVerticalLayout(BuildContext context, bool isEditorial) {
     final mode =
         isEditorial ? controller.editorialMode.value : NewsListMode.published;
 
-    return Container(
-      color: Get.find<ThemeController>().isLight
-          ? Colors.white
-          : null,
-      decoration: Get.find<ThemeController>().isLight
-          ? null
-          : BoxDecoration(
-        gradient: AppColors.darkBlueToBlackGradient(),
-      ),
-      child: Column(
-        children: [
-          // Cidade só no feed: as listas da central mostram todas as cidades
-          if (!isEditorial) _buildCityIndicatorHeader(context),
-          Expanded(
-            // Troca suave da lista ao mudar o filtro editorial
-            child: AnimatedSwitcher(
-              duration: AppBars.toneAnimation,
-              // Listas da central sem filtro de cidade (o filtro é só do feed
-              // público); rascunhos sem cidade sumiam e o contador não batia
-              child: NewsWidgets(
-                key: ValueKey('${controller.recreateKey}-${mode.name}'),
-                selectedCity: isEditorial ? null : controller.selectedCity.value,
-                mode: mode,
-              ),
+    return Column(
+      children: [
+        // Cidade só no feed: as listas da central mostram todas as cidades
+        if (!isEditorial) _buildCityIndicatorHeader(context),
+        Expanded(
+          // Troca suave da lista ao mudar o filtro editorial
+          child: AnimatedSwitcher(
+            duration: AppBars.toneAnimation,
+            // Listas da central sem filtro de cidade (o filtro é só do feed
+            // público); rascunhos sem cidade sumiam e o contador não batia
+            child: NewsWidgets(
+              key: ValueKey('${controller.recreateKey}-${mode.name}'),
+              selectedCity: isEditorial ? null : controller.selectedCity.value,
+              mode: mode,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   // AppBar da Home editorial: seta para voltar à central, cor do modo e
   // filtros para trocar de lista sem sair da tela
-  PreferredSizeWidget _buildEditorialAppBar(double iconSize) {
+  PreferredSizeWidget _buildEditorialAppBar() {
     PreferredSizeWidget build(NewsListMode mode) => AppBars.build(
           title: mode.title,
           tone: mode.tone,
@@ -242,7 +129,7 @@ class HomePage extends GetView<HomeController> {
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () => Get.back(),
           ),
-          actions: [_buildConnectionAction(iconSize)],
+          actions: [_buildConnectionAction()],
           bottom: _EditorialModeFilter(controller: controller),
         );
 
@@ -252,7 +139,7 @@ class HomePage extends GetView<HomeController> {
     );
   }
 
-  Widget _buildConnectionAction(double iconSize) {
+  Widget _buildConnectionAction() {
     return Obx(() {
       final conn = controller.connectionsController;
       return IconButton(
@@ -263,7 +150,6 @@ class HomePage extends GetView<HomeController> {
           color: conn.isInternetConnected.value
               ? Colors.greenAccent
               : Colors.redAccent,
-          size: iconSize,
         ),
       );
     });

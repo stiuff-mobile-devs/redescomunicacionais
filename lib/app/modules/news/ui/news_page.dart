@@ -7,924 +7,383 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:redescomunicacionais/app/services/youtube_service.dart';
 import 'package:redescomunicacionais/app/modules/utils/responsive_utils.dart';
 import 'package:redescomunicacionais/app/modules/news/controller/news_controller.dart';
+import 'package:redescomunicacionais/app/modules/news/data/model/news_model.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_labels.dart';
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/app_translations.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_grid.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_two_pane.dart';
 
 class NewsPage extends GetView<NewsController> {
   const NewsPage({super.key});
 
+  NewsModel get _news => controller.selectedNews;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final themeController = Get.find<ThemeController>();
 
-    final bool isLight = themeController.isLight;
-
-    final Size screenSize = MediaQuery.of(context).size;
-    final double screenWidth = screenSize.width;
-    final double screenHeight = screenSize.height;
-
-    final bool isTablet = ResponsiveUtils.isTablet(screenWidth);
-    final bool isWideScreen = screenWidth > 900;
-
-    final bool hasMoreThanTwoCategories =
-        controller.selectedNews.categories.length > 2;
-
-    final List<String> visibleCategories = controller.selectedNews.categories
-        .map<String>((e) => e.toString())
-        .take(2)
-        .toList();
-
-    final List<String>? visibleCollaborators = controller
-        .selectedNews.collaborators
-        ?.map<String>((e) => e.toString())
-        .take(2)
-        .toList();
-
+    // O GetBuilder fica acima do layout: girar a tela não recria o conteúdo
     return GetBuilder<NewsController>(
       init: controller,
       initState: (_) {
-        try {
-          controller.quillController?.dispose();
-        } catch (_) {}
-
+        _disposeQuill();
         controller.startQuillController();
       },
-      dispose: (_) {
-        try {
-          controller.quillController?.dispose();
-        } catch (_) {}
-      },
-      builder: (_) {
-        if (controller.quillController == null) {
-          return Scaffold(
-            backgroundColor: theme.scaffoldBackgroundColor,
-            body: Center(
-              child: CircularProgressIndicator(
-                color: theme.colorScheme.primary,
-              ),
-            ),
-          );
-        }
-
-        return Scaffold(
-          backgroundColor: theme.scaffoldBackgroundColor,
-          appBar: AppBars.build(
-            title: NewsLabels.type(controller.selectedNews.type),
-          ),
-          body: isWideScreen
-              ? _buildWideScreenLayout(
-                  screenWidth,
-                  screenHeight,
-                  isTablet,
-                  visibleCategories,
-                  hasMoreThanTwoCategories,
-                  context,
-                  isLight,
-                  visibleCollaborators,
-                )
-              : _buildMobileLayout(
-                  screenWidth,
-                  screenHeight,
-                  isTablet,
-                  visibleCategories,
-                  hasMoreThanTwoCategories,
-                  context,
-                  isLight,
-                  visibleCollaborators
-                ),
-        );
-      },
-    );
-  }
-
-  // ============================================================
-  // LAYOUT WIDE SCREEN
-  // ============================================================
-
-  Widget _buildWideScreenLayout(
-    double screenWidth,
-    double screenHeight,
-    bool isTablet,
-    List<String> visibleCategories,
-    bool hasMoreThanTwoCategories,
-    BuildContext context,
-    bool isLight,
-    List<String>? visibleCollaborators,
-  ) {
-    final theme = Theme.of(context);
-
-    final String urlImages = controller.selectedNews.urlImages.isNotEmpty
-        ? controller.selectedNews.urlImages.first
-        : '';
-
-    final List<String> cities = controller.selectedNews.cities;
-
-    return Row(
-      children: [
-        // ======================================================
-        // LADO ESQUERDO
-        // ======================================================
-
-        SizedBox(
-          width: screenWidth * 0.4,
-          height: screenHeight,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(isTablet ? 20 : 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildNewsImage(
-                  urlImages: urlImages,
-                  cities: cities,
-                  isTablet: isTablet,
-                ),
-
-                SizedBox(height: isTablet ? 25 : 20),
-
-                // TÍTULO
-                Text(
-                  controller.selectedNews.title,
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: isTablet ? 32 : 28,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-
-                SizedBox(height: isTablet ? 12 : 10),
-
-                // SUBTÍTULO
-                Text(
-                  controller.selectedNews.subtitle ?? '',
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
-                    fontSize: isTablet ? 20 : 18,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-
-                SizedBox(height: isTablet ? 25 : 20),
-
-                // INFORMAÇÕES
-                Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: theme.colorScheme.outlineVariant,
-                      width: 1,
-                    ),
-                    borderRadius: BorderRadius.circular(
-                      ResponsiveUtils.calculateResponsiveBorderRadius(
-                            isTablet,
-                          ) *
-                          0.8,
-                    ),
-                    color: theme.colorScheme.surfaceContainerHighest,
-                  ),
-                  padding: EdgeInsets.all(isTablet ? 16 : 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            color: theme.colorScheme.onSurfaceVariant,
-                            size: isTablet ? 20 : 18,
-                          ),
-                          SizedBox(width: isTablet ? 8 : 6),
-                          Text(
-                            LocaleKeys.infoOf.trParams(
-                        {'type': NewsLabels.type(controller.selectedNews.type)}),
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              fontSize: isTablet ? 16 : 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: isTablet ? 12 : 10),
-                      Container(
-                        height: 1,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.transparent,
-                              theme.colorScheme.outlineVariant,
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: isTablet ? 12 : 10),
-                      _buildInfoRowWideScreen(
-                        isTablet,
-                        visibleCategories,
-                        hasMoreThanTwoCategories,
-                        context,
-                        visibleCollaborators,
-                      ),
-                    ],
-                  ),
-                ),
-
-                SizedBox(height: isTablet ? 40 : 32),
-              ],
-            ),
+      dispose: (_) => _disposeQuill(),
+      builder: (_) => Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        appBar: AppBars.build(title: NewsLabels.type(_news.type)),
+        body: SafeArea(
+          top: false,
+          child: AdaptiveTwoPane(
+            independentScroll: true,
+            startFlex: 2,
+            endFlex: 3,
+            spacing: 20,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+            start: _buildSummary(context),
+            end: _buildBody(context),
           ),
         ),
-
-        // ======================================================
-        // DIVISOR
-        // ======================================================
-
-        Container(
-          width: 1,
-          height: screenHeight,
-          color: theme.colorScheme.outlineVariant,
-        ),
-
-        // ======================================================
-        // LADO DIREITO
-        // ======================================================
-
-        Expanded(
-          child: Container(
-            height: screenHeight,
-            padding: EdgeInsets.all(isTablet ? 24 : 20),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    LocaleKeys.contentOf.trParams(
-                        {'type': NewsLabels.type(controller.selectedNews.type)}),
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurface,
-                      fontSize: isTablet ? 24 : 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: isTablet ? 20 : 16),
-                  if (controller.selectedNews.videoUrl != null &&
-                      controller.selectedNews.videoUrl!.isNotEmpty)
-                    Container(
-                      margin: EdgeInsets.only(
-                        bottom: isTablet ? 20 : 16,
-                      ),
-                      child: YouTubeMiniPlayer(
-                        videoUrl: controller.selectedNews.videoUrl!,
-                        width: double.infinity,
-                        height: isTablet ? 200 : 160,
-                        autoPlay: false,
-                        mute: false,
-                        enableCaption: true,
-                        captionLanguage: AppTranslation.currentLocale.languageCode,
-                      ),
-                    ),
-                  _buildQuillContent(
-                    context: context,
-                    isTablet: isTablet,
-                    isLight: isLight,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ============================================================
-  // LAYOUT MOBILE
-  // ============================================================
-
-  Widget _buildMobileLayout(
-    double screenWidth,
-    double screenHeight,
-    bool isTablet,
-    List<String> visibleCategories,
-    bool hasMoreThanTwoCategories,
-    BuildContext context,
-    bool isLight,
-    List<String>? visibleCollaborators,
-  ) {
-    final theme = Theme.of(context);
-
-    final String urlImages = controller.selectedNews.urlImages.isNotEmpty
-        ? controller.selectedNews.urlImages.first
-        : '';
-
-    final List<String> cities = controller.selectedNews.cities;
-
-    return ListView(
-      padding: ResponsiveUtils.calculateResponsivePadding(
-        screenWidth,
-        screenHeight,
-        isTablet,
       ),
+    );
+  }
+
+  void _disposeQuill() {
+    try {
+      controller.quillController.dispose();
+    } catch (_) {}
+  }
+
+  // ===== Resumo: imagem, título, subtítulo e informações =====
+
+  Widget _buildSummary(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // ======================================================
-        // IMAGEM
-        // ======================================================
-
-        _buildNewsImage(
-          urlImages: urlImages,
-          cities: cities,
-          isTablet: isTablet,
-        ),
-
-        SizedBox(height: isTablet ? 25 : 20),
-
-        // ======================================================
-        // TÍTULO
-        // ======================================================
-
+        _buildNewsImage(),
+        const SizedBox(height: 20),
         Text(
-          controller.selectedNews.title,
+          _news.title,
           style: TextStyle(
-            color: theme.colorScheme.onSurface,
+            color: scheme.onSurface,
             fontWeight: FontWeight.bold,
-            fontSize: isTablet ? 32 : 28,
+            fontSize: 28,
           ),
           textAlign: TextAlign.center,
         ),
-
-        SizedBox(height: isTablet ? 12 : 10),
-
-        // ======================================================
-        // SUBTÍTULO
-        // ======================================================
-
+        const SizedBox(height: 10),
         Text(
-          controller.selectedNews.subtitle ?? '',
+          _news.subtitle ?? '',
           style: TextStyle(
-            color: theme.colorScheme.onSurfaceVariant,
+            color: scheme.onSurfaceVariant,
             fontWeight: FontWeight.w500,
-            fontSize: isTablet ? 20 : 18,
+            fontSize: 18,
           ),
           textAlign: TextAlign.center,
         ),
-
-        SizedBox(height: isTablet ? 25 : 20),
-
-        // ======================================================
-        // INFORMAÇÕES
-        // ======================================================
-
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: theme.colorScheme.outlineVariant,
-              width: 1,
-            ),
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.calculateResponsiveBorderRadius(isTablet) * 0.8,
-            ),
-            color: theme.colorScheme.surfaceContainerHighest,
-          ),
-          padding: EdgeInsets.all(isTablet ? 16 : 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: theme.colorScheme.onSurfaceVariant,
-                    size: isTablet ? 20 : 18,
-                  ),
-                  SizedBox(width: isTablet ? 8 : 6),
-                  Text(
-                    LocaleKeys.infoOf.trParams(
-                        {'type': NewsLabels.type(controller.selectedNews.type)}),
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontSize: isTablet ? 16 : 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: isTablet ? 12 : 10),
-              Container(
-                height: 1,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.transparent,
-                      theme.colorScheme.outlineVariant,
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: isTablet ? 12 : 10),
-              _buildInfoRow(
-                isTablet,
-                visibleCategories,
-                hasMoreThanTwoCategories,
-                context,
-                visibleCollaborators,
-              ),
-            ],
-          ),
-        ),
-
-        SizedBox(height: isTablet ? 25 : 20),
-
-        // ======================================================
-        // YOUTUBE
-        // ======================================================
-
-        if (controller.selectedNews.videoUrl != null &&
-            controller.selectedNews.videoUrl!.isNotEmpty)
-          Container(
-            padding: EdgeInsets.all(isTablet ? 16 : 12),
-            child: YouTubeMiniPlayer(
-              videoUrl: controller.selectedNews.videoUrl!,
-              width: screenWidth * 0.9,
-              height: isTablet ? 220 : 180,
-              autoPlay: false,
-              mute: false,
-              enableCaption: true,
-              captionLanguage: AppTranslation.currentLocale.languageCode,
-            ),
-          ),
-
-        SizedBox(height: isTablet ? 25 : 20),
-
-        // ======================================================
-        // CONTEÚDO
-        // ======================================================
-
-        _buildQuillContent(
-          context: context,
-          isTablet: isTablet,
-          isLight: isLight,
-        ),
+        const SizedBox(height: 20),
+        _buildInfoCard(context),
       ],
     );
   }
 
-  // ============================================================
-  // IMAGEM DA NOTÍCIA
-  // ============================================================
+  Widget _buildNewsImage() {
+    final String image = _news.urlImages.isNotEmpty ? _news.urlImages.first : '';
 
-  Widget _buildNewsImage({
-    required String urlImages,
-    required List<String> cities,
-    required bool isTablet,
-  }) {
-    final double imageHeight = isTablet ? 250 : 200;
-
-    Widget image;
-
-    if (urlImages.isNotEmpty) {
+    Widget content;
+    if (image.isEmpty) {
+      content = _buildFallbackImage();
+    } else {
       try {
-        image = Image.memory(
-          base64Decode(urlImages),
+        content = Image.memory(
+          base64Decode(image),
           fit: BoxFit.cover,
-          width: double.infinity,
-          height: imageHeight,
-          errorBuilder: (_, __, ___) {
-            return _buildFallbackImage(
-              cities: cities,
-              isTablet: isTablet,
-            );
-          },
+          errorBuilder: (_, __, ___) => _buildFallbackImage(),
         );
       } catch (_) {
-        image = _buildFallbackImage(
-          cities: cities,
-          isTablet: isTablet,
-        );
+        content = _buildFallbackImage();
       }
-    } else {
-      image = _buildFallbackImage(
-        cities: cities,
-        isTablet: isTablet,
-      );
     }
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(
-        ResponsiveUtils.calculateResponsiveBorderRadius(isTablet) * 0.8,
-      ),
-      child: image,
+      borderRadius: BorderRadius.circular(10),
+      child: AspectRatio(aspectRatio: 1.9, child: content),
     );
   }
 
-  // ============================================================
-  // FALLBACK DA IMAGEM
-  // ============================================================
-
-  Widget _buildFallbackImage({
-    required List<String> cities,
-    required bool isTablet,
-  }) {
-    final double imageHeight = isTablet ? 250 : 200;
-
-    final String asset = cities.isNotEmpty && cities.first.isNotEmpty
-        ? controller.getCityImageAsset(cities.first)
-        : controller.getCityImageAsset('default');
+  // Sem imagem (ou imagem inválida): foto da cidade
+  Widget _buildFallbackImage() {
+    final String city = _news.cities.isNotEmpty && _news.cities.first.isNotEmpty
+        ? _news.cities.first
+        : 'default';
 
     return Image.asset(
-      asset,
+      controller.getCityImageAsset(city),
       fit: BoxFit.cover,
-      width: double.infinity,
-      height: imageHeight,
-      errorBuilder: (_, __, ___) {
-        return Container(
-          width: double.infinity,
-          height: imageHeight,
-          color: Colors.grey.shade300,
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.image_not_supported_outlined,
-            size: 50,
-            color: Colors.grey,
-          ),
-        );
-      },
+      errorBuilder: (_, __, ___) => Container(
+        color: Colors.grey.shade300,
+        alignment: Alignment.center,
+        child: const Icon(
+          Icons.image_not_supported_outlined,
+          size: 50,
+          color: Colors.grey,
+        ),
+      ),
     );
   }
 
-  // ============================================================
-  // CONTEÚDO QUILL
-  // ============================================================
-
-  Widget _buildQuillContent({
-    required BuildContext context,
-    required bool isTablet,
-    required bool isLight,
-  }) {
-    final theme = Theme.of(context);
-
-    final Color contentBackground =
-        isLight ? Colors.white : const Color(0xFF1E1E1E);
-
-    final Color contentTextColor = isLight ? Colors.black87 : Colors.white;
-
-    final Color borderColor =
-        isLight ? Colors.grey.shade300 : const Color(0xFF333333);
+  Widget _buildInfoCard(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final String reviewer = _news.validatedByName ?? '';
+    final List<String> collaborators =
+        (_news.collaborators ?? []).map((e) => e.toString()).toList();
 
     return Container(
       decoration: BoxDecoration(
-        color: contentBackground,
-        border: Border.all(
-          color: borderColor,
-        ),
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.calculateResponsiveBorderRadius(isTablet) * 0.5,
-        ),
+        border: Border.all(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(10),
+        color: scheme.surfaceContainerHighest,
       ),
-      child: AbsorbPointer(
-        child: QuillEditor.basic(
-          // Sem FocusNode/ScrollController criados aqui: eram recriados a cada
-          // build e nunca descartados (o editor cria e descarta os próprios)
-          controller: controller.quillController,
-          config: QuillEditorConfig(
-            padding: EdgeInsets.all(isTablet ? 20 : 16),
-            autoFocus: false,
-            expands: false,
-            enableInteractiveSelection: false,
-            customStyles: DefaultStyles(
-              // ==================================================
-              // PARÁGRAFO
-              // ==================================================
-
-              paragraph: DefaultTextBlockStyle(
-                TextStyle(
-                  color: contentTextColor,
-                  fontSize: isTablet ? 18 : 16,
-                ),
-                HorizontalSpacing.zero,
-                const VerticalSpacing(6, 0),
-                const VerticalSpacing(0, 0),
-                null,
-              ),
-
-              // ==================================================
-              // NEGRITO
-              // ==================================================
-
-              bold: TextStyle(
-                color: contentTextColor,
-                fontWeight: FontWeight.bold,
-                fontSize: isTablet ? 18 : 16,
-              ),
-
-              // ==================================================
-              // ITÁLICO
-              // ==================================================
-
-              italic: TextStyle(
-                color: contentTextColor,
-                fontStyle: FontStyle.italic,
-                fontSize: isTablet ? 18 : 16,
-              ),
-
-              // ==================================================
-              // SUBLINHADO
-              // ==================================================
-
-              underline: TextStyle(
-                color: contentTextColor,
-                decoration: TextDecoration.underline,
-                decorationColor: contentTextColor,
-                fontSize: isTablet ? 18 : 16,
-              ),
-
-              // ==================================================
-              // CITAÇÃO
-              // ==================================================
-
-              quote: DefaultTextBlockStyle(
-                TextStyle(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontSize: isTablet ? 18 : 16,
-                ),
-                HorizontalSpacing.zero,
-                const VerticalSpacing(6, 6),
-                const VerticalSpacing(0, 0),
-                BoxDecoration(
-                  border: Border(
-                    left: BorderSide(
-                      color: theme.colorScheme.primary,
-                      width: 4,
-                    ),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.info_outline,
+                  color: scheme.onSurfaceVariant, size: 18),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  LocaleKeys.infoOf
+                      .trParams({'type': NewsLabels.type(_news.type)}),
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-
-              // ==================================================
-              // LISTAS
-              // ==================================================
-
-              lists: DefaultListBlockStyle(
-                TextStyle(
-                  color: contentTextColor,
-                  fontSize: isTablet ? 18 : 16,
-                ),
-                HorizontalSpacing.zero,
-                const VerticalSpacing(6, 0),
-                const VerticalSpacing(0, 0),
-                const BoxDecoration(
-                  color: Colors.transparent,
-                ),
-                null,
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  scheme.outlineVariant,
+                  Colors.transparent,
+                ],
               ),
             ),
           ),
-        ),
+          const SizedBox(height: 10),
+          AdaptiveGrid(
+            minItemWidth: 180,
+            minColumns: 2,
+            spacing: 8,
+            children: [
+              _buildInfoItem(
+                context,
+                icon: Icons.person_outline,
+                label: LocaleKeys.author.tr,
+                value: _news.author,
+              ),
+              _buildInfoItem(
+                context,
+                icon: Icons.schedule,
+                label: LocaleKeys.date.tr,
+                value: AppTranslation.formatDate(_news.createdAt),
+              ),
+              _buildInfoItem(
+                context,
+                icon: Icons.location_city,
+                label: LocaleKeys.city.tr,
+                value: _news.cities.isNotEmpty ? _news.cities.first : '',
+              ),
+              _buildInfoItem(
+                context,
+                icon: Icons.category,
+                label: LocaleKeys.type.tr,
+                value: NewsLabels.type(_news.type),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _buildTagsItem(
+            context,
+            label: _news.categories.length > 1
+                ? LocaleKeys.categories.tr
+                : LocaleKeys.category.tr,
+            values: _news.categories
+                .map((e) => NewsLabels.category(e.toString()))
+                .toList(),
+            allTitle: LocaleKeys.allCategories.tr,
+            allIcon: Icons.label_outline,
+          ),
+          if (collaborators.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _buildTagsItem(
+              context,
+              label: LocaleKeys.collaborators.tr,
+              values: collaborators,
+              allTitle: LocaleKeys.collaborators.tr,
+              allIcon: Icons.people_alt_outlined,
+            ),
+          ],
+          // Só depois da revisão
+          if (reviewer.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _buildInfoItem(
+              context,
+              icon: Icons.supervisor_account,
+              label: LocaleKeys.reviewer.tr,
+              value: reviewer,
+            ),
+          ],
+        ],
       ),
     );
   }
 
-  // ============================================================
-  // INFORMAÇÕES - WIDE SCREEN
-  // ============================================================
-
-  Widget _buildInfoRowWideScreen(
-    bool isTablet,
-    List<String> visibleCategories,
-    bool hasMoreThanTwoCategories,
-    BuildContext context,
-    List<String>? visibleCollaborators,
-  ) {
-    return Column(
-      children: [
-        _buildInfoItem(
-          icon: Icons.person_outline,
-          label: LocaleKeys.author.tr,
-          value: controller.selectedNews.author,
-          isTablet: isTablet,
-          theme: Theme.of(context),
-        ),
-        SizedBox(height: isTablet ? 12 : 10),
-        _buildInfoItem(
-          icon: Icons.schedule,
-          label: LocaleKeys.date.tr,
-          value: AppTranslation.formatDate(
-            controller.selectedNews.createdAt,
-          ),
-          isTablet: isTablet,
-          theme: Theme.of(context),
-        ),
-        SizedBox(height: isTablet ? 12 : 10),
-        _buildInfoItem(
-          icon: Icons.location_city,
-          label: LocaleKeys.city.tr,
-          value: controller.selectedNews.cities.isNotEmpty
-              ? controller.selectedNews.cities.first
-              : '',
-          isTablet: isTablet,
-          theme: Theme.of(context),
-        ),
-        SizedBox(height: isTablet ? 12 : 10),
-        _buildInfoItem(
-          icon: Icons.category,
-          label: LocaleKeys.type.tr,
-          value: NewsLabels.type(controller.selectedNews.type),
-          isTablet: isTablet,
-          theme: Theme.of(context),
-        ),
-        SizedBox(height: isTablet ? 12 : 10),
-        _buildCategoriesItem(
-          isTablet,
-          controller.selectedNews.categories
-              .map<String>((e) => e.toString())
-              .toList(),
-          visibleCategories,
-          hasMoreThanTwoCategories,
-          context,
-        ),
-        if (controller.selectedNews.collaborators?.isNotEmpty ?? false)
-          _buildCollaboratorsItem(
-              isTablet,
-              controller.selectedNews.collaborators
-                  ?.map<String>((e) => e.toString())
-                  .toList(),
-              visibleCollaborators,
-              context,
-            ),
-        // REVISOR (antes só aparecia no layout de celular)
-        if ((controller.selectedNews.validatedByName ?? '').isNotEmpty) ...[
-          SizedBox(height: isTablet ? 12 : 10),
-          _buildInfoItem(
-            icon: Icons.supervisor_account,
-            label: LocaleKeys.reviewer.tr,
-            value: controller.selectedNews.validatedByName!,
-            isTablet: isTablet,
-            theme: Theme.of(context),
-          ),
-        ],
-      ],
-    );
-  }
-
-  // ============================================================
-  // INFORMAÇÕES - MOBILE
-  // ============================================================
-
-  Widget _buildInfoRow(
-    bool isTablet,
-    List<String> visibleCategories,
-    bool hasMoreThanTwoCategories,
-    BuildContext context,
-    List<String>? visibleCollaborators,
-  ) {
-    final theme = Theme.of(context);
-
-    return Column(
-      children: [
-        // AUTOR + DATA
-        Row(
-          children: [
-            Expanded(
-              child: _buildInfoItem(
-                icon: Icons.person_outline,
-                label: LocaleKeys.author.tr,
-                value: controller.selectedNews.author,
-                isTablet: isTablet,
-                theme: theme,
-              ),
-            ),
-            SizedBox(width: isTablet ? 12 : 8),
-            Expanded(
-              child: _buildInfoItem(
-                icon: Icons.schedule,
-                label: LocaleKeys.date.tr,
-                value: AppTranslation.formatDate(
-                  controller.selectedNews.createdAt,
-                ),
-                isTablet: isTablet,
-                theme: theme,
-              ),
-            ),
-          ],
-        ),
-
-        SizedBox(height: isTablet ? 12 : 10),
-
-        // CIDADE + TIPO
-        Row(
-          children: [
-            Expanded(
-              child: _buildInfoItem(
-                icon: Icons.location_city,
-                label: LocaleKeys.city.tr,
-                value: controller.selectedNews.cities.isNotEmpty
-                    ? controller.selectedNews.cities.first
-                    : '',
-                isTablet: isTablet,
-                theme: theme,
-              ),
-            ),
-            SizedBox(width: isTablet ? 12 : 8),
-            Expanded(
-              child: _buildInfoItem(
-                icon: Icons.category,
-                label: LocaleKeys.type.tr,
-                value: NewsLabels.type(controller.selectedNews.type),
-                isTablet: isTablet,
-                theme: theme,
-              ),
-            ),
-          ],
-        ),
-
-        SizedBox(height: isTablet ? 12 : 10),
-
-        // CATEGORIAS
-        _buildCategoriesItem(
-          isTablet,
-          controller.selectedNews.categories
-              .map<String>((e) => e.toString())
-              .toList(),
-          visibleCategories,
-          hasMoreThanTwoCategories,
-          context,
-        ),
-        if (controller.selectedNews.collaborators?.isNotEmpty ?? false)
-          _buildCollaboratorsItem(
-            isTablet,
-            controller.selectedNews.collaborators
-                ?.map<String>((e) => e.toString())
-                .toList(),
-            visibleCollaborators,
-            context,
-          ),
-
-        SizedBox(height: isTablet ? 12 : 10),
-
-        // REVISOR
-        Row(
-          children: [
-            Expanded(
-              child: _buildInfoItem(
-                icon: Icons.supervisor_account,
-                label: LocaleKeys.reviewer.tr,
-                value: controller.selectedNews.validatedByName ?? '',
-                isTablet: isTablet,
-                theme: theme,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // ============================================================
-  // ITEM DE INFORMAÇÃO
-  // ============================================================
-
-  Widget _buildInfoItem({
+  Widget _buildInfoItem(
+    BuildContext context, {
     required IconData icon,
     required String label,
     required String value,
-    required bool isTablet,
-    required ThemeData theme,
   }) {
+    return _buildInfoBox(
+      context,
+      icon: icon,
+      label: label,
+      child: Text(
+        value,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  // Etiquetas (categorias e colaboradores): mostra duas e "+N" para ver todas
+  Widget _buildTagsItem(
+    BuildContext context, {
+    required String label,
+    required List<String> values,
+    required String allTitle,
+    required IconData allIcon,
+  }) {
+    const int maxVisible = 2;
+    final int hiddenCount = values.length - maxVisible;
+
+    return _buildInfoBox(
+      context,
+      icon: Icons.label_outline,
+      label: label,
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        children: [
+          for (final value in values.take(maxVisible))
+            _buildTag(
+              color: Colors.blue,
+              child: Text(
+                value,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          if (hiddenCount > 0)
+            GestureDetector(
+              onTap: () => AppPopups.alert(
+                title: allTitle,
+                message: values.join(', '),
+                icon: allIcon,
+                confirmText: LocaleKeys.close.tr,
+              ),
+              child: _buildTag(
+                color: Colors.orange,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '+$hiddenCount',
+                      style: const TextStyle(
+                        color: Colors.orange,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    const Icon(Icons.more_horiz,
+                        color: Colors.orange, size: 12),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTag({required Color color, required Widget child}) {
     return Container(
-      padding: EdgeInsets.all(isTablet ? 10 : 8),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.calculateResponsiveBorderRadius(isTablet) * 0.5,
-        ),
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant,
-          width: 0.5,
-        ),
+        color: color.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: color.withValues(alpha: 0.6), width: 0.5),
+      ),
+      child: child,
+    );
+  }
+
+  // Moldura comum dos itens de informação: ícone + rótulo e o conteúdo
+  Widget _buildInfoBox(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required Widget child,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: scheme.outlineVariant, width: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                icon,
-                color: theme.colorScheme.onSurfaceVariant,
-                size: isTablet ? 16 : 14,
-              ),
-              SizedBox(width: isTablet ? 6 : 4),
+              Icon(icon, color: scheme.onSurfaceVariant, size: 14),
+              const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontSize: isTablet ? 12 : 10,
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 10,
                     fontWeight: FontWeight.w500,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -932,320 +391,104 @@ class NewsPage extends GetView<NewsController> {
               ),
             ],
           ),
-          SizedBox(height: isTablet ? 4 : 2),
-          Text(
-            value,
-            style: TextStyle(
-              color: theme.colorScheme.onSurface,
-              fontSize: isTablet ? 14 : 12,
-              fontWeight: FontWeight.w600,
+          const SizedBox(height: 2),
+          child,
+        ],
+      ),
+    );
+  }
+
+  // ===== Corpo: vídeo e texto =====
+
+  Widget _buildBody(BuildContext context) {
+    final String videoUrl = _news.videoUrl ?? '';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (videoUrl.isNotEmpty) ...[
+          LayoutBuilder(
+            builder: (context, constraints) => YouTubeMiniPlayer(
+              videoUrl: videoUrl,
+              width: constraints.maxWidth,
+              height: (constraints.maxWidth / 2).clamp(180.0, 320.0),
+              autoPlay: false,
+              mute: false,
+              enableCaption: true,
+              captionLanguage: AppTranslation.currentLocale.languageCode,
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
           ),
+          const SizedBox(height: 20),
         ],
-      ),
+        _buildQuillContent(context),
+      ],
     );
   }
 
-  // ============================================================
-  // CATEGORIAS
-  // ============================================================
+  Widget _buildQuillContent(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final bool isLight = Get.find<ThemeController>().isLight;
 
-  Widget _buildCategoriesItem(
-    bool isTablet,
-    List<String> categorias,
-    List<String> visibleCategories,
-    bool hasMoreThanTwoCategories,
-    BuildContext context,
-  ) {
-    final theme = Theme.of(context);
+    final TextStyle textStyle = TextStyle(
+      color: isLight ? Colors.black87 : Colors.white,
+      fontSize: ResponsiveUtils.readingTextSize(context),
+    );
 
     return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isTablet ? 10 : 8),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.calculateResponsiveBorderRadius(isTablet) * 0.5,
-        ),
+        color: isLight ? Colors.white : const Color(0xFF1E1E1E),
         border: Border.all(
-          color: theme.colorScheme.outlineVariant,
-          width: 0.5,
+          color: isLight ? Colors.grey.shade300 : const Color(0xFF333333),
+        ),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: AbsorbPointer(
+        child: QuillEditor.basic(
+          // Sem FocusNode/ScrollController criados aqui: eram recriados a cada
+          // build e nunca descartados (o editor cria e descarta os próprios)
+          controller: controller.quillController,
+          config: QuillEditorConfig(
+            padding: const EdgeInsets.all(16),
+            autoFocus: false,
+            expands: false,
+            enableInteractiveSelection: false,
+            customStyles: DefaultStyles(
+              paragraph: DefaultTextBlockStyle(
+                textStyle,
+                HorizontalSpacing.zero,
+                const VerticalSpacing(6, 0),
+                const VerticalSpacing(0, 0),
+                null,
+              ),
+              bold: textStyle.copyWith(fontWeight: FontWeight.bold),
+              italic: textStyle.copyWith(fontStyle: FontStyle.italic),
+              underline: textStyle.copyWith(
+                decoration: TextDecoration.underline,
+                decorationColor: textStyle.color,
+              ),
+              quote: DefaultTextBlockStyle(
+                textStyle.copyWith(color: scheme.onSurfaceVariant),
+                HorizontalSpacing.zero,
+                const VerticalSpacing(6, 6),
+                const VerticalSpacing(0, 0),
+                BoxDecoration(
+                  border: Border(
+                    left: BorderSide(color: scheme.primary, width: 4),
+                  ),
+                ),
+              ),
+              lists: DefaultListBlockStyle(
+                textStyle,
+                HorizontalSpacing.zero,
+                const VerticalSpacing(6, 0),
+                const VerticalSpacing(0, 0),
+                const BoxDecoration(color: Colors.transparent),
+                null,
+              ),
+            ),
+          ),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.label_outline,
-                color: theme.colorScheme.onSurfaceVariant,
-                size: isTablet ? 16 : 14,
-              ),
-              SizedBox(width: isTablet ? 6 : 4),
-              Text(
-                categorias.length > 1
-                    ? LocaleKeys.categories.tr
-                    : LocaleKeys.category.tr,
-                style: TextStyle(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontSize: isTablet ? 12 : 10,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: isTablet ? 4 : 2),
-          Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            children: [
-              ...visibleCategories.map(
-                (cat) => Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isTablet ? 8 : 6,
-                    vertical: isTablet ? 4 : 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(
-                      ResponsiveUtils.calculateResponsiveBorderRadius(
-                            isTablet,
-                          ) *
-                          0.3,
-                    ),
-                    border: Border.all(
-                      color: Colors.blue.withOpacity(0.5),
-                      width: 0.5,
-                    ),
-                  ),
-                  child: Text(
-                    NewsLabels.category(cat),
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurface,
-                      fontSize: isTablet ? 13 : 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              if (hasMoreThanTwoCategories)
-                GestureDetector(
-                  onTap: () {
-                    _showAllCategoriesDialog(
-                      context,
-                      categorias,
-                      isTablet,
-                    );
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isTablet ? 8 : 6,
-                      vertical: isTablet ? 4 : 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(
-                        ResponsiveUtils.calculateResponsiveBorderRadius(
-                              isTablet,
-                            ) *
-                            0.3,
-                      ),
-                      border: Border.all(
-                        color: Colors.orange,
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '+${categorias.length - 2}',
-                          style: TextStyle(
-                            color: Colors.orange,
-                            fontSize: isTablet ? 13 : 11,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(width: 2),
-                        Icon(
-                          Icons.more_horiz,
-                          color: Colors.orange,
-                          size: isTablet ? 14 : 12,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCollaboratorsItem(
-    bool isTablet,
-    List<String>? collaborators,
-    List<String>? visibleCollaborators,
-    BuildContext context,
-  ) {
-    final theme = Theme.of(context);
-    // Quantos colaboradores ficaram fora dos visíveis (antes usava a regra das
-    // categorias e mostrava o total)
-    final int hiddenCount =
-        (collaborators?.length ?? 0) - (visibleCollaborators?.length ?? 0);
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isTablet ? 10 : 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.calculateResponsiveBorderRadius(isTablet) * 0.5,
-        ),
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant,
-          width: 0.5,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.label_outline,
-                color: theme.colorScheme.onSurfaceVariant,
-                size: isTablet ? 16 : 14,
-              ),
-              SizedBox(width: isTablet ? 6 : 4),
-              Text(
-                LocaleKeys.collaborators.tr,
-                style: TextStyle(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontSize: isTablet ? 12 : 10,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: isTablet ? 4 : 2),
-          Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            children: [
-              ...(visibleCollaborators ?? []).map(
-                (cat) => Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isTablet ? 8 : 6,
-                    vertical: isTablet ? 4 : 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(
-                      ResponsiveUtils.calculateResponsiveBorderRadius(
-                              isTablet) *
-                          0.3,
-                    ),
-                    border: Border.all(
-                      color: Colors.blue.withOpacity(0.5),
-                      width: 0.5,
-                    ),
-                  ),
-                  child: Text(
-                    cat,
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurface,
-                      fontSize: isTablet ? 13 : 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              if (hiddenCount > 0)
-                GestureDetector(
-                  onTap: () {
-                    _showAllCollaboratorsDialog(
-                      context,
-                      collaborators,
-                      isTablet,
-                    );
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isTablet ? 8 : 6,
-                      vertical: isTablet ? 4 : 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(
-                        ResponsiveUtils.calculateResponsiveBorderRadius(
-                              isTablet,
-                            ) *
-                            0.3,
-                      ),
-                      border: Border.all(
-                        color: Colors.orange,
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '+$hiddenCount',
-                          style: TextStyle(
-                            color: Colors.orange,
-                            fontSize: isTablet ? 13 : 11,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(width: 2),
-                        Icon(
-                          Icons.more_horiz,
-                          color: Colors.orange,
-                          size: isTablet ? 14 : 12,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showAllCollaboratorsDialog(
-    BuildContext context,
-    List<String>? collaborators,
-    bool isTablet,
-  ) {
-    AppPopups.alert(
-      title: LocaleKeys.collaborators.tr,
-      message: collaborators?.join(', ') ?? '',
-      icon: Icons.people_alt_outlined,
-      confirmText: LocaleKeys.close.tr,
-    );
-  }
-  // ============================================================
-  // DIALOG CATEGORIAS
-  // ============================================================
-
-  void _showAllCategoriesDialog(
-    BuildContext context,
-    List<String> categorias,
-    bool isTablet,
-  ) {
-    AppPopups.alert(
-      title: LocaleKeys.allCategories.tr,
-      message: categorias.map(NewsLabels.category).join(', '),
-      icon: Icons.label_outline,
-      confirmText: LocaleKeys.close.tr,
     );
   }
 }

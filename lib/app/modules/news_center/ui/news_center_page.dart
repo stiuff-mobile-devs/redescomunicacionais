@@ -10,6 +10,7 @@ import 'package:redescomunicacionais/app/modules/utils/app_bar/app_tones.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_list_mode.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_grid.dart';
 
 class NewsCenterPage extends GetView<NewsCenterController> {
   const NewsCenterPage({super.key});
@@ -55,13 +56,11 @@ class NewsCenterPage extends GetView<NewsCenterController> {
                               child: _SignatureNotice(controller: controller),
                             )
                           : const SizedBox.shrink()),
-                      GridView.count(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 14,
-                        mainAxisSpacing: 14,
-                        childAspectRatio: 1,
+                      AdaptiveGrid(
+                        minItemWidth: 220,
+                        minColumns: 2,
+                        spacing: 14,
+                        itemHeight: (width) => width, // cards quadrados
                         children: [
                           _ActionCard(
                             title: LocaleKeys.createNewNews.tr,

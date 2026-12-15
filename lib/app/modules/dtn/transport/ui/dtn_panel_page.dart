@@ -7,6 +7,8 @@ import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_tones.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/app_translations.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_grid.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_two_pane.dart';
 
 // Painel da troca entre aparelhos (DTN) para o usuário comum: situação,
 // números do dia, transferências em andamento e linha do tempo em linguagem
@@ -35,46 +37,60 @@ class DtnPanelPage extends GetView<DtnPanelController> {
         ],
       ),
       body: SafeArea(
-        child: ListView(
+        child: AdaptiveTwoPane(
+          independentScroll: true,
           padding: const EdgeInsets.all(16),
-          children: [
-            const _StatusCard(),
-            const SizedBox(height: 16),
-            _SectionTitle(LocaleKeys.dtnToday.tr),
-            const SizedBox(height: 8),
-            const _TodayStats(),
-            const _Transfers(),
-            const SizedBox(height: 20),
-            _SectionTitle(LocaleKeys.dtnActivityTitle.tr),
-            const SizedBox(height: 8),
-            Obx(() {
-              final events = controller.activity.events;
-              if (events.isEmpty) {
-                return Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest
-                        .withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Text(
-                    LocaleKeys.dtnActivityEmpty.tr,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      height: 1.4,
-                    ),
-                  ),
-                );
-              }
-              return Column(
-                children: events.map((e) => _EventTile(event: e)).toList(),
-              );
-            }),
-          ],
+          spacing: 20,
+          start: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _StatusCard(),
+              const SizedBox(height: 16),
+              _SectionTitle(LocaleKeys.dtnToday.tr),
+              const SizedBox(height: 8),
+              const _TodayStats(),
+              const _Transfers(),
+            ],
+          ),
+          end: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _SectionTitle(LocaleKeys.dtnActivityTitle.tr),
+              const SizedBox(height: 8),
+              _buildTimeline(theme),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  // Linha do tempo dos acontecimentos
+  Widget _buildTimeline(ThemeData theme) {
+    return Obx(() {
+      final events = controller.activity.events;
+      if (events.isEmpty) {
+        return Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest
+                .withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Text(
+            LocaleKeys.dtnActivityEmpty.tr,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: theme.colorScheme.onSurfaceVariant,
+              height: 1.4,
+            ),
+          ),
+        );
+      }
+      return Column(
+        children: events.map((e) => _EventTile(event: e)).toList(),
+      );
+    });
   }
 }
 
@@ -302,13 +318,11 @@ class _TodayStats extends GetView<DtnPanelController> {
   Widget build(BuildContext context) {
     final activity = controller.activity;
 
-    return Obx(() => GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          childAspectRatio: 2.4,
+    return Obx(() => AdaptiveGrid(
+          minItemWidth: 260,
+          minColumns: 2,
+          spacing: 10,
+          itemHeight: (_) => 76,
           children: [
             _StatTile(
               icon: Icons.download_rounded,

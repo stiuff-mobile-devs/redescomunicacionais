@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_tones.dart';
-import 'package:redescomunicacionais/app/modules/utils/responsive_utils.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/color_pallete.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
 
@@ -29,7 +28,6 @@ class AppBars {
     bool centerTitle = true,
   }) {
     assert(title != null || titleWidget != null);
-    final bool isTablet = ResponsiveUtils.isTablet(Get.width);
 
     return _GradientAppBar(
       title: title,
@@ -40,8 +38,6 @@ class AppBars {
       automaticallyImplyLeading: automaticallyImplyLeading,
       bottom: bottom,
       centerTitle: centerTitle,
-      isTablet: isTablet,
-      toolbarHeight: isTablet ? 64.0 : 56.0,
     );
   }
 
@@ -75,8 +71,6 @@ class _GradientAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.automaticallyImplyLeading,
     required this.bottom,
     required this.centerTitle,
-    required this.isTablet,
-    required this.toolbarHeight,
   });
 
   final String? title;
@@ -87,27 +81,22 @@ class _GradientAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool automaticallyImplyLeading;
   final PreferredSizeWidget? bottom;
   final bool centerTitle;
-  final bool isTablet;
-  final double toolbarHeight;
 
+  // Mesmo tamanho em todos os aparelhos e posições
   static const double _radius = 16;
+  static const double _toolbarHeight = 56;
+  static const double _titleSize = 20;
+  static const double _iconSize = 24;
 
   @override
   Size get preferredSize =>
-      Size.fromHeight(toolbarHeight + (bottom?.preferredSize.height ?? 0));
+      Size.fromHeight(_toolbarHeight + (bottom?.preferredSize.height ?? 0));
 
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
     final colors = AppBars.gradientColors(tone, brightness);
     final foreground = AppBars.foregroundColor(tone, brightness);
-    final screenWidth = MediaQuery.of(context).size.width;
-
-    final titleSize = ResponsiveUtils.calculateAppBarTitleSize(
-            screenWidth, isTablet, false)
-        .clamp(16.0, 22.0);
-    final iconSize =
-        ResponsiveUtils.calculateIconSize(screenWidth, isTablet).clamp(20.0, 28.0);
 
     return AppBar(
       title: titleWidget ??
@@ -118,18 +107,18 @@ class _GradientAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
       titleTextStyle: TextStyle(
         color: foreground,
-        fontSize: titleSize,
+        fontSize: _titleSize,
         fontWeight: FontWeight.w600,
       ),
       centerTitle: centerTitle,
-      leading: leading ?? _defaultLeading(context, iconSize),
+      leading: leading ?? _defaultLeading(context),
       automaticallyImplyLeading: automaticallyImplyLeading,
       actions: actions,
       bottom: bottom,
-      toolbarHeight: toolbarHeight,
+      toolbarHeight: _toolbarHeight,
       foregroundColor: foreground,
-      iconTheme: IconThemeData(color: foreground, size: iconSize),
-      actionsIconTheme: IconThemeData(color: foreground, size: iconSize),
+      iconTheme: IconThemeData(color: foreground, size: _iconSize),
+      actionsIconTheme: IconThemeData(color: foreground, size: _iconSize),
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 3,
@@ -159,14 +148,14 @@ class _GradientAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   // Seta de voltar padronizada. Se a tela tem menu lateral, deixa o AppBar
   // mostrar o ícone do menu.
-  Widget? _defaultLeading(BuildContext context, double iconSize) {
+  Widget? _defaultLeading(BuildContext context) {
     if (!automaticallyImplyLeading) return null;
     if (Scaffold.maybeOf(context)?.hasDrawer ?? false) return null;
     if (!(ModalRoute.of(context)?.canPop ?? false)) return null;
 
     return IconButton(
       tooltip: LocaleKeys.back.tr,
-      icon: Icon(Icons.arrow_back_rounded, size: iconSize),
+      icon: const Icon(Icons.arrow_back_rounded, size: _iconSize),
       onPressed: () => Navigator.of(context).maybePop(),
     );
   }

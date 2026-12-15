@@ -4,6 +4,7 @@ import 'package:redescomunicacionais/app/modules/central_de_comunicacao/controll
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/color_pallete.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_grid.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/blinking_loading_icon.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.dart';
@@ -62,20 +63,13 @@ class CentralDeComunicacaoPage extends GetView<CentralDeComunicacaoController> {
               ),
 
               Expanded(
-                child: GridView.builder(
-                  itemCount: controller.chats.length,
-
-                  gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 16,
-                    crossAxisSpacing: 16,
-                    childAspectRatio: 1,
-                  ),
-
-                  itemBuilder: (context, index) {
-                    final chat = controller.chats[index];
-
+                child: SingleChildScrollView(
+                  child: AdaptiveGrid(
+                  minItemWidth: 220,
+                  minColumns: 2,
+                  spacing: 16,
+                  itemHeight: (width) => width, // cards quadrados
+                  children: controller.chats.map((chat) {
                     return GestureDetector(
                       onTap: () async {
                         final url = chat['url']!;
@@ -106,6 +100,7 @@ class CentralDeComunicacaoPage extends GetView<CentralDeComunicacaoController> {
                           ),
                         ),
 
+                        width: double.infinity,
                         child: Column(
                           mainAxisAlignment:
                           MainAxisAlignment.center,
@@ -133,7 +128,8 @@ class CentralDeComunicacaoPage extends GetView<CentralDeComunicacaoController> {
                         ),
                       ),
                     );
-                  },
+                  }).toList(),
+                  ),
                 ),
               ),
             ],

@@ -10,6 +10,7 @@ import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.da
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_tones.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_two_pane.dart';
 
 // Formulário único: criar matéria (sem argumentos) ou editar ({'newsId': id})
 class NewsFormPage extends GetView<NewsFormController> {
@@ -42,47 +43,22 @@ class NewsFormPage extends GetView<NewsFormController> {
             : BoxDecoration(
                 gradient: AppColors.darkBlueToBlackGradient(),
               ),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.all(16.0),
           child: Form(
             key: controller.formKey,
+            // Um scroll só, também deitado: com o teclado aberto sobra pouca
+            // altura para duas rolagens
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildTitleField(context, controller),
-                  const SizedBox(height: 16),
-                  
-                  _buildSubtitleField(context, controller),
-                  const SizedBox(height: 16),
-
-                  // === CAMPOS PADRONIZADOS (TIPO COLABORADORES) ===
-                  _buildCollaboratorsField(context, controller),
-                  const SizedBox(height: 16),
-
-                  _buildCategorySelection(context, controller),
-                  const SizedBox(height: 16),
-
-                  _buildCitySelection(context, controller),
-                  const SizedBox(height: 16),
-
-                  _buildTypeSelection(context, controller),
-                  const SizedBox(height: 16),
-
-                  _buildYouTubeUrlField(context, controller),
-                  const SizedBox(height: 16),
-
-                  _buildMarkdownEditor(context, controller),
-                  const SizedBox(height: 16),
-
-                  _buildImagePicker(context, controller),
-                  const SizedBox(height: 16),
-
-                  _buildImageInfo(context),
-                  _buildImagePreview(context, controller),
-                  const SizedBox(height: 16),
-
-                  _buildImageMessage(context, controller),
+                  AdaptiveTwoPane(
+                    spacing: 16,
+                    start: _buildDataFields(context),
+                    end: _buildContentFields(context),
+                  ),
                   const SizedBox(height: 16),
 
                   // === BOTÕES PADRONIZADOS (MATERIAL 3) ===
@@ -95,6 +71,55 @@ class NewsFormPage extends GetView<NewsFormController> {
           ),
         ),
       );
+  }
+
+  // Dados da matéria (coluna da esquerda com o aparelho deitado)
+  Widget _buildDataFields(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildTitleField(context, controller),
+        const SizedBox(height: 16),
+
+        _buildSubtitleField(context, controller),
+        const SizedBox(height: 16),
+
+        // === CAMPOS PADRONIZADOS (TIPO COLABORADORES) ===
+        _buildCollaboratorsField(context, controller),
+        const SizedBox(height: 16),
+
+        _buildCategorySelection(context, controller),
+        const SizedBox(height: 16),
+
+        _buildCitySelection(context, controller),
+        const SizedBox(height: 16),
+
+        _buildTypeSelection(context, controller),
+        const SizedBox(height: 16),
+
+        _buildYouTubeUrlField(context, controller),
+      ],
+    );
+  }
+
+  // Texto e imagem (coluna da direita com o aparelho deitado)
+  Widget _buildContentFields(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildMarkdownEditor(context, controller),
+        const SizedBox(height: 16),
+
+        _buildImagePicker(context, controller),
+        const SizedBox(height: 16),
+
+        _buildImageInfo(context),
+        _buildImagePreview(context, controller),
+        const SizedBox(height: 16),
+
+        _buildImageMessage(context, controller),
+      ],
+    );
   }
 
   // Editando matéria já enviada: explica que o rascunho vira uma cópia

@@ -7,6 +7,7 @@ import 'package:redescomunicacionais/app/modules/user/data/model/user_model.dart
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/color_pallete.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_grid.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/blinking_loading_icon.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/city_selector_widget.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
@@ -33,7 +34,7 @@ class AdminPage extends GetView<AdminController> {
         decoration: BoxDecoration(
           gradient: AppColors.darkBlueToBlackGradient(),
         ),
-        child: Obx(() {
+        child: SafeArea(top: false, bottom: false, child: Obx(() {
           // Se nenhuma cidade foi selecionada, mostra o Widget de Seleção
           if (controller.selectedCity.value == null) {
             // O fundo desta tela é sempre escuro: usa o tema escuro no
@@ -156,19 +157,18 @@ class AdminPage extends GetView<AdminController> {
                     );
                   }
 
-                  return ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: filteredUsers.length,
-                    itemBuilder: (context, index) {
-                      UserModel user = filteredUsers[index];
-                      return _buildUserCard(user);
-                    },
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: AdaptiveGrid(
+                      minItemWidth: 420,
+                      children: filteredUsers.map(_buildUserCard).toList(),
+                    ),
                   );
                 }),
               ),
             ],
           );
-        }),
+        })),
       ),
     );
   }
@@ -188,7 +188,7 @@ class AdminPage extends GetView<AdminController> {
     bool isCurrentUserAdmin = controller.user.role!.toLowerCase() == UserRoles.admin;
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.zero,
       color: Colors.black.withOpacity(0.4),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),

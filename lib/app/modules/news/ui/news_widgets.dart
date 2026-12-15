@@ -12,6 +12,7 @@ import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/color_pallete.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/app_translations.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_grid.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/blinking_loading_icon.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.dart';
 
@@ -90,8 +91,19 @@ class NewsWidgets extends GetView<NewsController> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 16.0),
-                  // Lista vertical de notícias
-                  ..._buildNewsList(selectedNewss, theme),
+                  // Uma coluna no celular em pé; duas ou mais com espaço
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: AdaptiveGrid(
+                      minItemWidth: 260,
+                      spacing: 16,
+                      children: [
+                        for (final (index, news) in selectedNewss.indexed)
+                          _buildNewsCard(index, news, theme),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8.0),
 
                   if (mode == NewsListMode.published &&
                       selectedNewss.isNotEmpty)
@@ -126,15 +138,7 @@ class NewsWidgets extends GetView<NewsController> {
     );
   }
 
-  List<Widget> _buildNewsList(
-      List<NewsModel> validNews,
-      ThemeData theme,
-      ) {
-    return validNews.asMap().entries.map<Widget>(
-      (entry) {
-        int index = entry.key;
-        NewsModel news = entry.value;
-
+  Widget _buildNewsCard(int index, NewsModel news, ThemeData theme) {
         return Obx(() {
           final bool isSelected = controller.isSelected(index);
           final List<_CardAction> actions = _newsActions(news);
@@ -156,10 +160,8 @@ class NewsWidgets extends GetView<NewsController> {
               duration: const Duration(milliseconds: 150),
               child: Card(
                     color: theme.colorScheme.surface,
-                    margin: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 8.0,
-                    ),
+                    // O espaço entre os cards é da AdaptiveGrid
+                    margin: EdgeInsets.zero,
                     elevation: isSelected ? 8.0 : 4.0,
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
@@ -240,8 +242,6 @@ class NewsWidgets extends GetView<NewsController> {
             ),
           );
         });
-      },
-    ).toList();
   }
 
   Widget _buildCreateMoreItem(ThemeData theme) {
