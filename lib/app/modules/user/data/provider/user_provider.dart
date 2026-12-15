@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import 'package:redescomunicacionais/app/modules/user/data/model/user_model.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/test_cities_access.dart';
 import 'package:redescomunicacionais/app/modules/utils/user/userRoles.dart';
 import 'package:redescomunicacionais/app/modules/dtn/security/model/public_key_model.dart';
 import 'package:redescomunicacionais/app/modules/utils/components/friendly_exception.dart';
@@ -104,6 +105,28 @@ class UserProvider {
     } catch (e) {
       debugPrint("Não foi possível atualizar o usuário da nuvem: $e");
       return null;
+    }
+  }
+
+  // O e-mail está na lista de quem pode ver as cidades de teste?
+  // Lança erro quando não dá para saber (ex.: sem internet).
+  // A coleção se chama mesmo `test_city_acess` (com um "c" só) no Firestore.
+  //TODO: migrar para uma Cloud Function (o app não deve acessar o Firestore direto)
+  Future<bool> hasTestCityAccess(String email) async {
+    if (_auth.currentUser == null) {
+      throw StateError('Sem sessão no Firebase para verificar o acesso.');
+    }
+
+    try {
+      final doc = await _firestore
+          .collection('test_city_acess')
+          .doc('testers')
+          .get(const GetOptions(source: Source.server));
+      return TestCitiesAccess.containsEmail(doc.data(), email);
+    } on FirebaseException catch (e) {
+      // As regras só deixam ler a lista quem está nela
+      if (e.code == 'permission-denied') return false;
+      rethrow;
     }
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:redescomunicacionais/app/modules/user/controller/user_controller.dart';
 import 'package:redescomunicacionais/app/modules/user/data/model/user_model.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/test_cities_access.dart';
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/user/userRoles.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/app_translations.dart';
@@ -278,7 +279,9 @@ class _UserPageState extends State {
 
   Widget _buildOperationCitiesCard(BuildContext context, UserModel user) {
     final theme = Theme.of(context);
-    final cities = user.operationsCities?.values.toList() ?? <String>[];
+    final cities = (user.operationsCities?.values ?? const <String>[])
+        .where(TestCitiesAccess.canSeeCity)
+        .toList();
 
     return _buildSectionCard(
       context: context,

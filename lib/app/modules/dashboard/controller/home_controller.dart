@@ -8,6 +8,7 @@ import 'package:redescomunicacionais/app/modules/user/controller/user_controller
 import 'package:redescomunicacionais/app/modules/user/data/repository/user_repository.dart';
 import 'package:redescomunicacionais/app/modules/user/data/model/user_model.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_list_mode.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/test_cities_access.dart';
 import 'package:redescomunicacionais/app/modules/utils/user/userRoles.dart';
 import 'package:redescomunicacionais/app/routes/app_routes.dart';
 import 'package:redescomunicacionais/app/modules/connections/controller/connections_controller.dart';
@@ -54,7 +55,7 @@ class HomeController extends GetxController {
     // o Hive responder: avisa para mostrar os dados de quem entrou
     if (!isClosed) update();
     _loadPackageInfo();
-    _checkSavedCity();
+    unawaited(_loadCityAndTestAccess());
 
     // Quando a internet volta: baixa o perfil (cargo, nome...) da nuvem para o
     // Hive e, se a chave de assinatura ainda não foi ativada, tenta de novo
@@ -66,6 +67,37 @@ class HomeController extends GetxController {
       }
     });
     super.onInit();
+  }
+
+  Worker? _testAccessWorker;
+
+  @override
+  void onClose() {
+    _testAccessWorker?.dispose();
+    super.onClose();
+  }
+
+  // Carrega a cidade salva e verifica, uma vez por abertura do app, se a conta
+  // pode ver as cidades de teste (não repete quando a internet volta)
+  Future<void> _loadCityAndTestAccess() async {
+    await _checkSavedCity();
+    if (isClosed) return;
+
+    // As matérias das cidades de teste entram ou saem das listas na hora
+    _testAccessWorker = ever<bool>(TestCitiesAccess.allowed, (_) {
+      if (Get.isRegistered<NewsController>()) newsController.refreshFromHive();
+    });
+
+    await TestCitiesAccess.check(
+      isAnonymousUser ? null : user.email,
+      _userRepository.hasTestCityAccess,
+    );
+    if (isClosed) return;
+
+    // Perdeu o acesso à cidade que estava escolhida: escolhe outra
+    if (!TestCitiesAccess.canSeeCity(selectedCity.value)) {
+      await updateSelectedCity(null);
+    }
   }
 
   Future<void> _refreshUserFromCloud() async {

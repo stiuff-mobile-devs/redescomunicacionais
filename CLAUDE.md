@@ -58,7 +58,7 @@ Ao criar uma tela nova: adicionar a constante em `Routes`, registrar o `GetPage`
 
 ## Regras de negócio das matérias
 
-**Papéis** (`role`): `admin`, `editor`, `user` (+ `guest` no app). No app são lidos do campo `role` do documento `users/{uid}` (as regras ainda aceitam a coleção `roles` na transição e as Functions usam a custom claim); veja "Usuários e papéis no Firestore". Constantes em `modules/utils/user/userRoles.dart`; validação no backend em `functions/src/service/auth.service.ts`. Editor/admin criam, submetem, aprovam e rejeitam matérias (inclusive rejeitar uma publicada, para tirá-la do ar). **Só o autor edita e exclui a própria matéria**; ninguém revisa a própria matéria.
+**Papéis** (`role`): `admin`, `editor`, `user` (+ `guest` no app). No app e nas regras do Firestore são lidos do campo `role` do documento `users/{uid}` (as Functions ainda usam a custom claim); veja "Usuários e papéis no Firestore". Constantes em `modules/utils/user/userRoles.dart`; validação no backend em `functions/src/service/auth.service.ts`. Editor/admin criam, submetem, aprovam e rejeitam matérias (inclusive rejeitar uma publicada, para tirá-la do ar). **Só o autor edita e exclui a própria matéria**; ninguém revisa a própria matéria.
 
 **Ciclo de vida** (confira os nomes exatos dos status no `NewsModel`):
 
@@ -103,6 +103,12 @@ Regra geral: **toda alteração de conteúdo/status exige novo `lastUpdated` e n
 - A central abre uma **segunda Home empilhada** com `Get.toNamed(Routes.HOME, arguments: {'editorial': true}, preventDuplicates: false)`, e o modo fica em `HomeController.editorialMode`. A `HomePage` lê o argumento pela própria rota (`ModalRoute.of(context)`), então a Home do feed nunca muda de modo.
 - Na Home editorial: seta de voltar (volta à central), chips para trocar de filtro e nada de drawer, busca ou FAB. O `NewsWidgets` recebe o modo por parâmetro (`mode`); não use flags globais.
 - As listas da central **não aplicam o filtro de cidade** do feed (rascunho pode não ter cidade); contadores dos cards = tamanho das listas. As listas são montadas do Hive logo no `NewsController.onInit`, antes da sincronização.
+
+**Cidades de teste (Asgard e Atlântida):** só quem tem o e-mail no array `emails` de `test_city_acess/testers` (grafia exata, com um "c" só) vê as cidades **e as matérias delas**. Regras em `TestCitiesAccess` (`modules/utils/news/test_cities_access.dart`).
+- A verificação é feita **uma vez por abertura do app** (`HomeController.onInit`, também após o login), não quando a internet volta. Offline vale o último resultado da mesma conta (GetStorage, `test_city_access_email`). Convidado nunca tem acesso.
+- Nas telas, liste cidades com `CitiesCodes().visibleCities` (não `cities`) e filtre matérias com `TestCitiesAccess.canSeeNewsOf(news.cities)`; as listas já saem filtradas do `_rebuildListsFromHive`.
+- O filtro é só de tela: o aparelho guarda e repassa essas matérias pela DTN normalmente. Versões antigas do app não têm o filtro.
+- A lista é editada só pelo console, com e-mails em **minúsculas** (a regra do Firestore só deixa ler quem está nela; `permission-denied` = sem acesso).
 
 ## Segurança e chaves (`modules/dtn/security/`)
 
@@ -157,20 +163,24 @@ Arquivo principal: `modules/dtn/transport/nearby_service.dart`.
 **Princípio de arquitetura: o app conversa só com as Cloud Functions, e só as Functions conversam com o Firebase (Firestore/Storage).**
 - Toda leitura/escrita de dados nova deve ser feita por um endpoint em `functions/src/`, nunca com `FirebaseFirestore`/`FirebaseStorage` direto no app. O app usa o Firebase apenas para autenticação (Firebase Auth) e para chamar as Functions.
 - Ao alterar um fluxo que ainda acessa o Firestore direto no app, migre-o para uma Function em vez de ampliar o acesso direto.
-- **Ainda falta migrar** (acesso direto ao Firestore no app hoje): em `user_provider.dart`, a coleção `users` (login, nome, listagem e exclusão); em `news_provider.dart`, leitura de notícias; e `release_notes_service.dart` (`app_updates`).
+- **Ainda falta migrar** (acesso direto ao Firestore no app hoje): em `user_provider.dart`, a coleção `users` (login, nome, listagem e exclusão) e a `test_city_acess` (cidades de teste); em `news_provider.dart`, leitura de notícias; e `release_notes_service.dart` (`app_updates`).
 
 - **Cloud Functions** (`functions/src/`): `controller/` (endpoints `onCall`/`onRequest`), `service/`, `repository/` e `model/`. Endpoints: `healthCheck`, `savePublicKey`, `getPublicKeysPackage`, `uploadNewsPackage`, `setUserRole`. Planejados (ainda não existem): `syncUserProfile`, `updateUserProfile`, `deleteUserAccount`, `listUsers` e a checagem de cargo no `savePublicKey` (ver `docs/relatorios/modulo-mesh.md`, seção 9). As Functions são feitas por outra equipe. Documentação completa em [functions/README.md](functions/README.md) — mantenha-a atualizada ao alterar/criar endpoints.
 - No Flutter, chamar as functions sempre com `FirebaseFunctions.instanceFor(region: 'southamerica-east1')`. As chamadas ficam nos providers/serviços (`news_provider.dart`, `user_provider.dart`, `dtn/security/package_service.dart`).
 
 ### Usuários e papéis no Firestore
 
-**Coleção `users/{uid}`** (ID = `uid` do Firebase Auth), com o cargo no campo `role`: é a fonte do app. O app não usa mais `roles` nem `users_v2` (teste encerrado, já fora das regras). A `roles` **continua nas regras durante a transição** por causa das versões antigas do app. Pendências e o que mudar depois em `docs/relatorios/modulo-user.md` (local, fora do git).
-- **Regras (versão de transição)**: publicadas pelo console; cópia local em `firestore.rules` (fora do git). Mantêm as regras anteriores (`getRole()` lendo `roles` para `news`, `news_test` e `public_keys`; bloco `roles`) e só o bloco `users` foi endurecido; nele, admin/editor é reconhecido pela `roles` **ou** pelo `users.role`. Depois: `getRole()` passa a ler `users` e saem `roles` e os campos `status*`.
+**Coleção `users/{uid}`** (ID = `uid` do Firebase Auth), com o cargo no campo `role`: é a única fonte do cargo no app e nas regras. As coleções `roles` e `users_v2` foram **desativadas** (fora das regras, bloqueadas para o app): não volte a usá-las. Pendências e o que mudar depois em `docs/relatorios/modulo-user.md` (local, fora do git).
+- **Regras do Firestore**: publicadas pelo console (fora do git). Coleção sem regra fica bloqueada para o app; as Functions (Admin SDK) ignoram as regras.
+  - `news`: `get` por ID aberto (o app precisa saber que uma matéria já baixada foi rejeitada ou excluída); `list` só das publicadas, ou todas para editor/admin; **nenhuma escrita pelo app** (só `uploadNewsPackage`).
+  - `users`: ver abaixo. `test_city_acess/testers`: leitura só por quem está na lista. `app_updates`: leitura por ID, se `active`.
+  - Bloqueadas: `roles`, `public_keys`, `keys_package`, `news_archive`, `news_test` e `publication_terms`.
+  - Toda consulta nova em `news` precisa filtrar `news.status` por publicado quando feita por leitor ou convidado, senão é negada.
 - **Box do Hive** `users` (chave `current_user`) é diferente da coleção remota: no `user_provider.dart` são constantes separadas (`_hiveBox`, `_collection`).
 - Campos: `id` (= uid), `name`, `email`, `urlImage`, `role` (`admin` | `editor` | `user`), `createdAt`, `roleUpdatedAt`, `roleUpdatedBy` (uid do admin), `lastUpdated`, `operationsCities`. `selectedAppCity` é **só local** (Hive) e é preservada ao baixar o usuário da nuvem. O `UserModel` **não tem mais `status`** (índices Hive 8–11 obsoletos).
 - **`UserModel.fromJson` é tolerante**: campo com tipo errado vira null, `role` inválido vira `user`, `operationsCities` só mantém pares texto→texto, campos a mais são ignorados. Não volte a usar `as String` direto.
 - **Campos do admin**: `role`, `roleUpdatedAt`, `roleUpdatedBy`, `operationsCities`. **Imutáveis**: `id`, `createdAt`.
-- **Regras de `users`**: lista de campos permitidos (`hasOnly`) com tipos/tamanhos checados; leitura de um doc pelo dono ou admin; **listagem** por editor/admin (colaboradores das matérias e tela de admin); criação só pelo dono com `id == uid`, `email == token.email`, `role: 'user'` e sem campos do admin; atualização pelo dono sem tocar campos do admin/imutáveis; pelo admin só campos do admin (+ `lastUpdated`) de outros usuários; exclusão só pelo dono.
+- **Regras de `users`**: lista de campos permitidos (`hasOnly`) com tipos/tamanhos checados; leitura de um doc pelo dono ou admin; **listagem** por editor/admin (colaboradores das matérias e tela de admin); criação só pelo dono com `id == uid`, `email == token.email`, `role: 'user'` e sem campos do admin; atualização só pelo dono, sem tocar campos do admin/imutáveis (o admin troca cargo e cidades **só pela Function `setUserRole`**, que também grava a custom claim); exclusão só pelo dono.
 - **Tolerância temporária**: as regras aceitam `status`, `statusUpdatedAt`, `statusUpdatedBy`, `statusObservation` por causa de versões antigas do app. Remover quando todos atualizarem.
 - **Atualizações do próprio usuário usam `update()` só com campos de perfil** (`toFirebaseProfile()`), nunca `set(toFirebase())`.
 - **Login** (`createUserDoc`): cria o doc só quando o servidor diz que ele não existe; qualquer outro erro mantém o usuário do Hive (mesmo uid). Conta sem e-mail é recusada (`LocaleKeys.loginEmailRequired`). Quando a internet volta, o `HomeController` baixa o perfil de novo (`refreshCurrentUserFromCloud`).

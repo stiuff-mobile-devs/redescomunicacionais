@@ -6,6 +6,7 @@ import 'package:redescomunicacionais/app/modules/dtn/transport/ui/technical_log_
 import 'package:redescomunicacionais/app/modules/news/controller/news_controller.dart';
 import 'package:redescomunicacionais/app/modules/news/data/repository/news_repository.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_tones.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/test_cities_access.dart';
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
 
@@ -50,7 +51,9 @@ class DtnPanelController extends GetxController {
     if (id == null) return;
     try {
       final news = (await NewsRepository().getPackageNews(id))?.news;
-      if (news != null && Get.isRegistered<NewsController>()) {
+      if (news != null &&
+          TestCitiesAccess.canSeeNewsOf(news.cities) &&
+          Get.isRegistered<NewsController>()) {
         Get.find<NewsController>().openNews(news);
         return;
       }

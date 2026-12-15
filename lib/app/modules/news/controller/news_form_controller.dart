@@ -83,7 +83,7 @@ class NewsFormController extends GetxController {
   final RxBool isLoadingNews = false.obs;
 
   final List<String> categories = Categories().categories;
-  final List<String> cities = CitiesCodes().cities.values.toList();
+  List<String> get cities => CitiesCodes().visibleCities.values.toList();
   final List<String> types = NewsTypes().types;
 
   @override

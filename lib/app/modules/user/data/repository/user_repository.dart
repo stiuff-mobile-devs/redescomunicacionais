@@ -27,6 +27,10 @@ class UserRepository {
     return _userProvider.refreshCurrentUserFromCloud();
   }
 
+  // Pode ver as cidades de teste? Lança erro se não conseguir verificar
+  Future<bool> hasTestCityAccess(String email) {
+    return _userProvider.hasTestCityAccess(email);
+  }
 
   Future<void> deleteCurrentUserFromHive() {
     return _userProvider.deleteCurrentUserFromHive();

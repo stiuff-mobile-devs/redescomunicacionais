@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_bars.dart';
 import 'package:redescomunicacionais/app/modules/utils/app_bar/app_tones.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/cities_codes.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_grid.dart';
 
@@ -32,28 +33,32 @@ class CitySelectorWidget extends StatelessWidget {
     'Comendador Levy Gasparian': 'assets/images/cidades/levygasparian.jpg',
     'Laje do Muriaé': 'assets/images/cidades/lajedomuriae.jpg',
     'São José de Ubá': 'assets/images/cidades/saojosedeuba.jpg',
-    'default': 'assets/images/cidades/default_city.jpg',
   };
+
+  // Cidade sem foto própria (ex.: as de teste)
+  static const String _defaultCityImage =
+      'assets/images/cidades/default_city.jpg';
 
   @override
   Widget build(BuildContext context) {
-    final cityEntries = _cityImageAssets.entries
-        .where((entry) => entry.key != 'default')
-        .toList();
-
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         if (title != null) _buildHeader(context),
-        AdaptiveGrid(
-          minItemWidth: 260,
-          itemHeight: (_) => _cardHeight,
-          children: [
-            if (onAllCitiesSelected != null) _buildAllCitiesCard(context),
-            for (final entry in cityEntries)
-              _buildCityCard(context, entry.key, entry.value),
-          ],
-        ),
+        // Obx: as cidades de teste aparecem quando o acesso é confirmado
+        Obx(() {
+          final cities = CitiesCodes().visibleCities.values.toList();
+          return AdaptiveGrid(
+            minItemWidth: 260,
+            itemHeight: (_) => _cardHeight,
+            children: [
+              if (onAllCitiesSelected != null) _buildAllCitiesCard(context),
+              for (final city in cities)
+                _buildCityCard(
+                    context, city, _cityImageAssets[city] ?? _defaultCityImage),
+            ],
+          );
+        }),
       ],
     );
   }

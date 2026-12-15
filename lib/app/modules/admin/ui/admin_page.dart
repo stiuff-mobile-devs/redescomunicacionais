@@ -430,7 +430,7 @@ class _CitiesSheet extends StatefulWidget {
 class _CitiesSheetState extends State<_CitiesSheet> {
   late final Map<String, String> _selected =
       Map<String, String>.from(widget.initialCities);
-  final Map<String, String> _cities = CitiesCodes().cities;
+  final Map<String, String> _cities = CitiesCodes().visibleCities;
 
   @override
   Widget build(BuildContext context) {

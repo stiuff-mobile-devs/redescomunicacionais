@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/test_cities_access.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_grid.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/adaptive_two_pane.dart';
 import 'package:redescomunicacionais/app/modules/utils/widgets/city_selector_widget.dart';
@@ -130,6 +131,15 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
+      expect(find.text('Asgard', skipOffstage: false), findsNothing);
+
+      // Acesso confirmado com a tela aberta: as cidades de teste aparecem
+      addTearDown(() => TestCitiesAccess.allowed.value = false);
+      TestCitiesAccess.allowed.value = true;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Asgard', skipOffstage: false), findsOneWidget);
+      expect(find.text('Atlântida', skipOffstage: false), findsOneWidget);
     });
   }
 }

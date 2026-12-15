@@ -16,6 +16,7 @@ import 'package:redescomunicacionais/app/modules/utils/news/collaborator.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_labels.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_list_mode.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_states.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/test_cities_access.dart';
 import 'package:redescomunicacionais/app/modules/user/data/model/user_model.dart';
 import 'package:redescomunicacionais/app/modules/user/data/repository/user_repository.dart';
 import 'package:redescomunicacionais/app/modules/utils/user/userRoles.dart';
@@ -179,6 +180,8 @@ class NewsController extends GetxController {
       final List<NewsModel> all = (await _repository.getAllPackageNews())
           .map((item) => item.news)
           .whereType<NewsModel>()
+          // Matérias das cidades de teste: só para quem tem acesso
+          .where((n) => TestCitiesAccess.canSeeNewsOf(n.cities))
           .toList();
 
       DateTime orEpoch(DateTime? d) =>

@@ -16,6 +16,7 @@ import 'package:redescomunicacionais/app/modules/news/data/model/news_package_mo
 import 'package:redescomunicacionais/app/modules/news/data/repository/news_repository.dart' show NewsRepository;
 import 'package:redescomunicacionais/app/modules/utils/components/date_parser.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_states.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/test_cities_access.dart';
 
 // Transporte da DTN (Delay-Tolerant Network) com epidemic routing e
 // store-carry-forward: dois aparelhos se encontram pelo Nearby Connections,
@@ -473,10 +474,13 @@ class NearbyService extends GetxService {
         debugPrint('NearbyService: SUCESSO! Assinatura autêntica. Matéria salva.');
         await newsRepository.saveNewsPackageInHive(receivedPackage);
         changed = true;
+        // Matéria de cidade de teste: sem título para quem não tem acesso
+        final bool visible =
+            TestCitiesAccess.canSeeNewsOf(receivedPackage.news!.cities);
         activity.log(DtnEventType.newsReceived,
             endpointId: endpointId,
-            newsId: id,
-            newsTitle: receivedPackage.news?.title);
+            newsId: visible ? id : null,
+            newsTitle: visible ? receivedPackage.news?.title : null);
       }
       await newsRepository.removeRelayPackage(id);
       if (changed) await _onLocalPackagesChanged();
@@ -566,16 +570,18 @@ class NearbyService extends GetxService {
       // Nunca envia rascunho (só pacotes que circulam)
       final NewsPackageModel? package = (await _dtnPackages())[newsId];
       if (package == null) return;
-      // Título só de notícia verificada (box principal); da retransmissão, não
-      final bool verified =
-          await newsRepository.getPackageNews(newsId) != null;
-      final String? title = verified ? package.news?.title : null;
+      // Título só de notícia verificada (box principal); da retransmissão, não.
+      // Também sem título se for de cidade de teste e a conta não tem acesso
+      final bool showNews =
+          await newsRepository.getPackageNews(newsId) != null &&
+              TestCitiesAccess.canSeeNewsOf(package.news?.cities ?? const []);
+      final String? title = showNews ? package.news?.title : null;
       await _sendAsFile(endpointId, newsId,
           {'type': 'FULL_NEWS_PACKAGE', 'package': package.toJson()},
           track: true, title: title);
       activity.log(DtnEventType.newsSent,
           endpointId: endpointId,
-          newsId: verified ? newsId : null,
+          newsId: showNews ? newsId : null,
           newsTitle: title);
       debugPrint('Enviando noticia $newsId para o dispositivo: $endpointId');
     } catch (e) {
