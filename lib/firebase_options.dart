@@ -58,6 +58,6 @@ class DefaultFirebaseOptions {
     messagingSenderId: '792922518433',
     projectId: 'redescomunicacionais',
     storageBucket: 'redescomunicacionais.firebasestorage.app',
-    iosBundleId: 'com.example.redescomunicacionais',
+    iosBundleId: 'br.uff.sti.redescomunicacionais',
   );
 }
