@@ -104,7 +104,7 @@ Regra geral: **toda alteração de conteúdo/status exige novo `lastUpdated` e n
 - Na Home editorial: seta de voltar (volta à central), chips para trocar de filtro e nada de drawer, busca ou FAB. O `NewsWidgets` recebe o modo por parâmetro (`mode`); não use flags globais.
 - As listas da central **não aplicam o filtro de cidade** do feed (rascunho pode não ter cidade); contadores dos cards = tamanho das listas. As listas são montadas do Hive logo no `NewsController.onInit`, antes da sincronização.
 
-**Cidades de teste (Asgard e Atlântida):** só quem tem o e-mail no array `emails` de `test_city_acess/testers` (grafia exata, com um "c" só) vê as cidades **e as matérias delas**. Regras em `TestCitiesAccess` (`modules/utils/news/test_cities_access.dart`).
+**Cidades de teste (Asgard e Atlântida):** só quem tem o e-mail no array `email` de `test_city_access/testers` vê as cidades **e as matérias delas**. Regras em `TestCitiesAccess` (`modules/utils/news/test_cities_access.dart`).
 - A verificação é feita **uma vez por abertura do app** (`HomeController.onInit`, também após o login), não quando a internet volta. Offline vale o último resultado da mesma conta (GetStorage, `test_city_access_email`). Convidado nunca tem acesso.
 - Nas telas, liste cidades com `CitiesCodes().visibleCities` (não `cities`) e filtre matérias com `TestCitiesAccess.canSeeNewsOf(news.cities)`; as listas já saem filtradas do `_rebuildListsFromHive`.
 - O filtro é só de tela: o aparelho guarda e repassa essas matérias pela DTN normalmente. Versões antigas do app não têm o filtro.
@@ -163,7 +163,7 @@ Arquivo principal: `modules/dtn/transport/nearby_service.dart`.
 **Princípio de arquitetura: o app conversa só com as Cloud Functions, e só as Functions conversam com o Firebase (Firestore/Storage).**
 - Toda leitura/escrita de dados nova deve ser feita por um endpoint em `functions/src/`, nunca com `FirebaseFirestore`/`FirebaseStorage` direto no app. O app usa o Firebase apenas para autenticação (Firebase Auth) e para chamar as Functions.
 - Ao alterar um fluxo que ainda acessa o Firestore direto no app, migre-o para uma Function em vez de ampliar o acesso direto.
-- **Ainda falta migrar** (acesso direto ao Firestore no app hoje): em `user_provider.dart`, a coleção `users` (login, nome, listagem e exclusão) e a `test_city_acess` (cidades de teste); em `news_provider.dart`, leitura de notícias; e `release_notes_service.dart` (`app_updates`).
+- **Ainda falta migrar** (acesso direto ao Firestore no app hoje): em `user_provider.dart`, a coleção `users` (login, nome, listagem e exclusão) e a `test_city_access` (cidades de teste); em `news_provider.dart`, leitura de notícias; e `release_notes_service.dart` (`app_updates`).
 
 - **Cloud Functions** (`functions/src/`): `controller/` (endpoints `onCall`/`onRequest`), `service/`, `repository/` e `model/`. Endpoints: `healthCheck`, `savePublicKey`, `getPublicKeysPackage`, `uploadNewsPackage`, `setUserRole`. Planejados (ainda não existem): `syncUserProfile`, `updateUserProfile`, `deleteUserAccount`, `listUsers` e a checagem de cargo no `savePublicKey` (ver `docs/relatorios/modulo-mesh.md`, seção 9). As Functions são feitas por outra equipe. Documentação completa em [functions/README.md](functions/README.md) — mantenha-a atualizada ao alterar/criar endpoints.
 - No Flutter, chamar as functions sempre com `FirebaseFunctions.instanceFor(region: 'southamerica-east1')`. As chamadas ficam nos providers/serviços (`news_provider.dart`, `user_provider.dart`, `dtn/security/package_service.dart`).
@@ -173,7 +173,7 @@ Arquivo principal: `modules/dtn/transport/nearby_service.dart`.
 **Coleção `users/{uid}`** (ID = `uid` do Firebase Auth), com o cargo no campo `role`: é a única fonte do cargo no app e nas regras. As coleções `roles` e `users_v2` foram **desativadas** (fora das regras, bloqueadas para o app): não volte a usá-las. Pendências e o que mudar depois em `docs/relatorios/modulo-user.md` (local, fora do git).
 - **Regras do Firestore**: publicadas pelo console (fora do git). Coleção sem regra fica bloqueada para o app; as Functions (Admin SDK) ignoram as regras.
   - `news`: `get` por ID aberto (o app precisa saber que uma matéria já baixada foi rejeitada ou excluída); `list` só das publicadas, ou todas para editor/admin; **nenhuma escrita pelo app** (só `uploadNewsPackage`).
-  - `users`: ver abaixo. `test_city_acess/testers`: leitura só por quem está na lista. `app_updates`: leitura por ID, se `active`.
+  - `users`: ver abaixo. `test_city_access/testers`: leitura só por quem está na lista. `app_updates`: leitura por ID, se `active`.
   - Bloqueadas: `roles`, `public_keys`, `keys_package`, `news_archive`, `news_test` e `publication_terms`.
   - Toda consulta nova em `news` precisa filtrar `news.status` por publicado quando feita por leitor ou convidado, senão é negada.
 - **Box do Hive** `users` (chave `current_user`) é diferente da coleção remota: no `user_provider.dart` são constantes separadas (`_hiveBox`, `_collection`).

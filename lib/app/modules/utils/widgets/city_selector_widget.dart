@@ -33,9 +33,12 @@ class CitySelectorWidget extends StatelessWidget {
     'Comendador Levy Gasparian': 'assets/images/cidades/levygasparian.jpg',
     'Laje do Muriaé': 'assets/images/cidades/lajedomuriae.jpg',
     'São José de Ubá': 'assets/images/cidades/saojosedeuba.jpg',
+    // Cidades de teste (só aparecem para quem tem acesso)
+    'Asgard': 'assets/images/cidades/asgard.jpg',
+    'Atlântida': 'assets/images/cidades/atlantida.jpg',
   };
 
-  // Cidade sem foto própria (ex.: as de teste)
+  // Cidade sem foto própria
   static const String _defaultCityImage =
       'assets/images/cidades/default_city.jpg';
 

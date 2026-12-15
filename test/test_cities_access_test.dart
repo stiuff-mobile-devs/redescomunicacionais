@@ -36,7 +36,7 @@ void main() {
   group('lista de e-mails', () {
     test('ignora maiúsculas e espaços', () {
       final data = {
-        'emails': [' Ana@Exemplo.com ', 10, null]
+        'email': [' Ana@Exemplo.com ', 10, null]
       };
       expect(TestCitiesAccess.containsEmail(data, ana), isTrue);
       expect(TestCitiesAccess.containsEmail(data, bia), isFalse);
@@ -45,10 +45,10 @@ void main() {
     test('documento ou campo com problema não libera', () {
       expect(TestCitiesAccess.containsEmail(null, ana), isFalse);
       expect(TestCitiesAccess.containsEmail({}, ana), isFalse);
-      expect(TestCitiesAccess.containsEmail({'emails': ana}, ana), isFalse);
+      expect(TestCitiesAccess.containsEmail({'email': ana}, ana), isFalse);
       expect(
           TestCitiesAccess.containsEmail({
-            'emails': ['']
+            'email': ['']
           }, ''),
           isFalse);
     });

@@ -4,7 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/cities_codes.dart';
 
 // Acesso às cidades de teste (Asgard e Atlântida). Só quem tem o e-mail na
-// lista do Firestore (test_city_acess/testers) vê as cidades e as matérias
+// lista do Firestore (test_city_access/testers) vê as cidades e as matérias
 // delas. É um filtro de tela: o aparelho continua guardando e repassando essas
 // matérias pela DTN.
 class TestCitiesAccess {
@@ -52,10 +52,10 @@ class TestCitiesAccess {
     }
   }
 
-  // O e-mail está no campo `emails` do documento? Campo ausente ou com tipo
+  // O e-mail está na lista do campo `email` do documento? Campo ausente ou com tipo
   // errado conta como lista vazia.
   static bool containsEmail(Map<String, dynamic>? data, String email) {
-    final dynamic emails = data?['emails'];
+    final dynamic emails = data?['email'];
     final String account = _normalize(email);
     if (emails is! List || account.isEmpty) return false;
     return emails.whereType<String>().any((e) => _normalize(e) == account);

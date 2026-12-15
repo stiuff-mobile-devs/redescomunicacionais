@@ -110,7 +110,6 @@ class UserProvider {
 
   // O e-mail está na lista de quem pode ver as cidades de teste?
   // Lança erro quando não dá para saber (ex.: sem internet).
-  // A coleção se chama mesmo `test_city_acess` (com um "c" só) no Firestore.
   //TODO: migrar para uma Cloud Function (o app não deve acessar o Firestore direto)
   Future<bool> hasTestCityAccess(String email) async {
     if (_auth.currentUser == null) {
@@ -119,13 +118,21 @@ class UserProvider {
 
     try {
       final doc = await _firestore
-          .collection('test_city_acess')
+          .collection('test_city_access')
           .doc('testers')
           .get(const GetOptions(source: Source.server));
-      return TestCitiesAccess.containsEmail(doc.data(), email);
+      final bool allowed = TestCitiesAccess.containsEmail(doc.data(), email);
+      debugPrint('Cidades de teste: lista lida '
+          '(documento existe: ${doc.exists}), acesso: $allowed');
+      return allowed;
     } on FirebaseException catch (e) {
-      // As regras só deixam ler a lista quem está nela
-      if (e.code == 'permission-denied') return false;
+      // As regras só deixam ler a lista quem está nela. Também cai aqui se o
+      // documento ou o campo `email` não existir com esse nome exato
+      if (e.code == 'permission-denied') {
+        debugPrint('Cidades de teste: leitura negada pelas regras '
+            '(e-mail fora da lista, ou nome da coleção/documento/campo errado)');
+        return false;
+      }
       rethrow;
     }
   }
