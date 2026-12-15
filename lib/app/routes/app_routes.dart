@@ -1,5 +1,6 @@
 abstract class Routes {
   static const INITIAL = '/';
+  static const WELCOME = '/welcome';
   static const LOGIN = '/login';
   static const HOME = '/home';
   static const SPLASH = '/splash';
@@ -14,4 +15,6 @@ abstract class Routes {
   static const USER = '/user';
   static const NEWSCENTER = '/newscenter';
   static const CONNECTIONS = '/connections';
+  // Painel da troca entre aparelhos (DTN)
+  static const DTN_PANEL = '/dtn-panel';
 }

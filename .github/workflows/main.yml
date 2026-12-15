@@ -19,3 +19,7 @@ jobs:
 
       - name: Flutter pub get
         run: flutter pub get
+
+      # O flutter analyze não roda aqui: lib/app/config/secrets.dart fica fora do git
+      - name: Flutter test
+        run: flutter test

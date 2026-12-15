@@ -13,25 +13,26 @@
           "projectId": "redescomunicacionais",
           "configurations": {
             "android": "1:792922518433:android:22a21920187fe4b1c891e0",
-            "ios": "1:792922518433:ios:7e3ef1e0bd13f1aec891e0",
-            "web": "1:792922518433:web:96a1cf1e3bbc23e0c891e0"
+            "ios": "1:792922518433:ios:7e3ef1e0bd13f1aec891e0"
           }
         }
       }
     }
   },
-  "hosting": {
-    "public": "build/web",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
-    "rewrites": [
-      {
-        "source": "**",
-        "destination": "/index.html"
-      }
-    ]
-  }
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run build"
+      ]
+    }
+  ]
 }

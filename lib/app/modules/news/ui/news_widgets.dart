@@ -1,61 +1,101 @@
 import 'dart:convert';
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:redescomunicacionais/app/modules/news/utils/news_states.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/news_labels.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/news_list_mode.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/news_states.dart';
 import 'package:redescomunicacionais/app/modules/news/controller/news_controller.dart';
 import 'package:redescomunicacionais/app/modules/news/data/model/news_model.dart';
-import 'package:intl/intl.dart';
-import 'package:redescomunicacionais/app/utils/theme/color_pallete.dart'; // Para formatar datas
-import 'package:redescomunicacionais/app/utils/widgets/blinking_loading_icon.dart';
+import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
+import 'package:redescomunicacionais/app/modules/utils/theme/color_pallete.dart';
+import 'package:redescomunicacionais/app/modules/utils/translations/app_translations.dart';
+import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
+import 'package:redescomunicacionais/app/modules/utils/widgets/blinking_loading_icon.dart';
+import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.dart';
 
 class NewsWidgets extends GetView<NewsController> {
-  const NewsWidgets({super.key});
+  final String? selectedCity; // Recebe a cidade selecionada na Home
+  final NewsListMode mode; // Filtro de matérias (feed ou modo editorial)
+
+  const NewsWidgets({
+    super.key,
+    this.selectedCity,
+    this.mode = NewsListMode.published,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final themeController = Get.find<ThemeController>();
+    final bool isLight = themeController.isLight;
+
+    final Color pageBackground = isLight
+        ? theme.scaffoldBackgroundColor
+        : Colors.transparent;
+
+    final Color newsCardColor = isLight
+        ? theme.colorScheme.surface
+        : const Color(0xFF121212);
+
     return Scaffold(
+      backgroundColor: pageBackground,
       body: Container(
-        decoration: BoxDecoration(
+        decoration: isLight
+            ? BoxDecoration(
+          color: theme.scaffoldBackgroundColor,
+        )
+            : BoxDecoration(
           gradient: AppColors.darkBlueToBlackGradient(),
         ),
         child: Obx(
-          () {
-            if (controller.isLoading.value || controller.isAllListsEmpty()) {
-              return const Center(
+              () {
+            if (!controller.initialLoadDone.value ||
+                (controller.isLoading.value && controller.isAllListsEmpty())) {
+              return Center(
                 child: BlinkingLoadingIcon(
                   size: 36,
-                  color: Colors.white,
+                  color: theme.colorScheme.onSurface,
                 ),
               );
             }
-            List<NewsModel> selectedNewss = controller.getNewsForCurrentMode();
+
+            if (controller.isAllListsEmpty()) {
+              return _buildEmptyState(theme);
+            }
+
+            List<NewsModel> selectedNewss = controller.getNewsForMode(mode);
+
+            // Filtra as notícias pela cidade selecionada (se não for nula e nem 'Todas')
+            if (selectedCity != null && selectedCity != 'Todas') {
+              selectedNewss = selectedNewss.where((news) {
+                return news.cities.isNotEmpty && news.cities.contains(selectedCity);
+              }).toList();
+            }
 
             if (selectedNewss.isEmpty) {
-              return Center(
-                child: Text(
-                  'no_news_found'.tr,
-                  style: TextStyle(color: Colors.white),
-                  textAlign: TextAlign.center,
-                ),
-              );
+              return _buildEmptyState(theme);
             }
 
             return GestureDetector(
-              // Detecta toque fora dos cards para fechar o menu
               behavior: HitTestBehavior.translucent,
               onTap: () {
                 controller.selectedCardIndex.value = null;
               },
+              // Sem controller próprio: o ListView mantém a posição entre
+              // atualizações (antes um ScrollController novo a cada rebuild
+              // vazava memória e voltava a lista ao topo)
               child: ListView(
-                controller: ScrollController(),
+                physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 16.0),
                   // Lista vertical de notícias
-                  ..._buildNewsList(selectedNewss),
+                  ..._buildNewsList(selectedNewss, theme),
 
-                  if (controller.homeController.isPublishedMode.value &&
+                  if (mode == NewsListMode.published &&
                       selectedNewss.isNotEmpty)
-                    _buildCreateMoreItem(),
+                    _buildCreateMoreItem(theme),
                 ],
               ),
             );
@@ -65,254 +105,130 @@ class NewsWidgets extends GetView<NewsController> {
     );
   }
 
-  List<Widget> _buildNewsList(List<NewsModel> validNews) {
+  // Rolável para que o RefreshIndicator da Home funcione mesmo sem notícias
+  Widget _buildEmptyState(ThemeData theme) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Center(
+            child: Text(
+              LocaleKeys.noNewsAvailable.tr,
+              style: TextStyle(
+                color: theme.colorScheme.onSurface,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildNewsList(
+      List<NewsModel> validNews,
+      ThemeData theme,
+      ) {
     return validNews.asMap().entries.map<Widget>(
       (entry) {
         int index = entry.key;
         NewsModel news = entry.value;
 
         return Obx(() {
-          bool isSelected = controller.isSelected(index);
+          final bool isSelected = controller.isSelected(index);
+          final List<_CardAction> actions = _newsActions(news);
 
-          return Column(
-            children: [
-              // Barra de ações (aparece apenas quando o card está selecionado)
-              if (isSelected)
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16.0),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12.0, vertical: 8.0),
-                  decoration: const BoxDecoration(
-                    color: Colors.black,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(12.0),
-                      topRight: Radius.circular(12.0),
+          return GestureDetector(
+            // Com o pop-up aberto, tocar no card só fecha o pop-up
+            onTap: () => isSelected
+                ? controller.selectedCardIndex.value = null
+                : controller.openNews(news),
+            // Toque longo abre as ações sobre o banner (se houver alguma)
+            onLongPress: actions.isEmpty
+                ? null
+                : () {
+                    HapticFeedback.mediumImpact();
+                    controller.toggleSelected(index);
+                  },
+            child: AnimatedScale(
+              scale: isSelected ? 0.98 : 1.0,
+              duration: const Duration(milliseconds: 150),
+              child: Card(
+                    color: theme.colorScheme.surface,
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 8.0,
                     ),
-                  ),
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: 8.0,
-                    runSpacing: 4.0,
-                    children: [
-                      // Ícone de editar (lápis)
-                      if (controller.canEdit(news))
-                        GestureDetector(
-                          onTap: () {
-                            controller.openEditNews(news);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.edit,
-                                  color: Colors.white,
-                                  size: 30,
-                                ),
-                                SizedBox(width: 8.0),
-                                Text(
-                                  'edit'.tr,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 25.0,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      if (controller.canDelete(news))
-                        GestureDetector(
-                          onTap: () {
-                            _hideNewsPopup(news.id, controller.user.email,
-                                news.createdBy, news.type);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.delete,
-                                  color: Colors.red,
-                                  size: 30,
-                                ),
-                                SizedBox(width: 8.0),
-                                Text(
-                                  'delete'.tr,
-                                  style: TextStyle(
-                                    color: Colors.red,
-                                    fontSize: 25.0,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      if (controller.canReReview(news))
-                        GestureDetector(
-                          onTap: () => _showReviewDialog(news),
-                          child: Container(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.rate_review,
-                                  color: Colors.yellowAccent,
-                                  size: 30,
-                                ),
-                                SizedBox(width: 8.0),
-                                Text(
-                                  'review'.tr,
-                                  style: TextStyle(
-                                    color: Colors.yellowAccent,
-                                    fontSize: 25.0,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      if (controller.homeController.isRejectedMode.value)
-                        GestureDetector(
-                          onTap: () => _showObservationDialog(
-                            news.rejectedObservation,
-                          ),
-                          child: Container(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.sticky_note_2_outlined,
-                                  color: Colors.orangeAccent,
-                                  size: 30,
-                                ),
-                                SizedBox(width: 8.0),
-                                Text(
-                                  'observations'.tr,
-                                  style: TextStyle(
-                                    color: Colors.orangeAccent,
-                                    fontSize: 25.0,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-
-              // Card da notícia
-              GestureDetector(
-                onTap: () => controller.openNews(news),
-                onLongPress: () => controller.toggleSelected(index),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.only(
-                      topLeft: isSelected
-                          ? Radius.zero
-                          : const Radius.circular(12.0),
-                      topRight: isSelected
-                          ? Radius.zero
-                          : const Radius.circular(12.0),
-                      bottomLeft: const Radius.circular(12.0),
-                      bottomRight: const Radius.circular(12.0),
-                    ),
-                    border: isSelected
-                        ? Border.all(color: Colors.blue, width: 2.0)
-                        : null,
-                  ),
-                  margin: EdgeInsets.only(
-                    left: 16.0,
-                    right: 16.0,
-                    bottom: 8.0,
-                    top: isSelected ? 0.0 : 8.0,
-                  ),
-                  child: Card(
-                    color: Colors.black,
-                    margin: EdgeInsets.zero,
                     elevation: isSelected ? 8.0 : 4.0,
+                    clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.only(
-                        topLeft: isSelected
-                            ? Radius.zero
-                            : const Radius.circular(12.0),
-                        topRight: isSelected
-                            ? Radius.zero
-                            : const Radius.circular(12.0),
-                        bottomLeft: const Radius.circular(12.0),
-                        bottomRight: const Radius.circular(12.0),
-                      ),
+                      borderRadius: BorderRadius.circular(16.0),
+                      side: isSelected
+                          ? BorderSide(
+                              color: theme.colorScheme.primary,
+                              width: 2.0,
+                            )
+                          : BorderSide.none,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Imagem da notícia
-                        ClipRRect(
-                          borderRadius: BorderRadius.only(
-                            topLeft: isSelected
-                                ? Radius.zero
-                                : const Radius.circular(12.0),
-                            topRight: isSelected
-                                ? Radius.zero
-                                : const Radius.circular(12.0),
+                        SizedBox(
+                          height: 200.0,
+                          width: double.infinity,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              news.urlImages.isNotEmpty &&
+                                      news.urlImages[0].isNotEmpty
+                                  ? _buildSafeImage(news.urlImages[0], 200.0)
+                                  : Image.asset(
+                                      controller.getCityImageAsset(
+                                          news.cities.isNotEmpty
+                                              ? news.cities[0]
+                                              : 'default'),
+                                      fit: BoxFit.cover,
+                                      width: double.infinity,
+                                      height: 200.0,
+                                    ),
+                              // Pop-up de ações sobre o banner
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 200),
+                                child: isSelected
+                                    ? _buildBannerActions(actions)
+                                    : const SizedBox.shrink(),
+                              ),
+                            ],
                           ),
-                          child: news.urlImages.isNotEmpty &&
-                                  news.urlImages[0].isNotEmpty
-                              ? _buildSafeImage(news.urlImages[0], 200.0)
-                              : // se não houver base64, usa asset local por city
-                              Image.asset(
-                                  controller.getCityImageAsset(
-                                      news.cities.isNotEmpty
-                                          ? news.cities[0]
-                                          : 'default'),
-                                  fit: BoxFit.cover,
-                                  width: double.infinity,
-                                  height: 200.0,
-                                ),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(12.0),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Título da notícia
                               Text(
                                 news.title,
-                                style: const TextStyle(
-                                  fontSize: 18.0,
+                                style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
                                 ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 8.0),
-                              // Subtítulo ou descrição curta
                               Text(
                                 news.subtitle ?? '',
-                                style: const TextStyle(
+                                style: theme.textTheme.bodySmall?.copyWith(
                                   fontSize: 14.0,
-                                  color: Colors.grey,
                                 ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 8.0),
-                              // Data formatada
                               Text(
                                 _getFormattedDate(news.createdAt.toString()),
-                                style: const TextStyle(
+                                style: theme.textTheme.bodySmall?.copyWith(
                                   fontSize: 12.0,
-                                  color: Colors.grey,
                                 ),
                               ),
                             ],
@@ -321,16 +237,14 @@ class NewsWidgets extends GetView<NewsController> {
                       ],
                     ),
                   ),
-                ),
-              ),
-            ],
+            ),
           );
         });
       },
     ).toList();
   }
 
-  Widget _buildCreateMoreItem() {
+  Widget _buildCreateMoreItem(ThemeData theme) {
     return GestureDetector(
       onTap: () {
         controller.getMoreNews();
@@ -339,201 +253,213 @@ class NewsWidgets extends GetView<NewsController> {
         margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         padding: const EdgeInsets.symmetric(vertical: 28.0, horizontal: 16.0),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.06),
+          color: theme.colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(12.0),
-          border: Border.all(color: Colors.white24, width: 1.5),
+          border: Border.all(
+            color: theme.colorScheme.outlineVariant,
+            width: 1.5,
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Carregar mais Matérias'.tr,
-                style: TextStyle(color: Colors.white))
+            Text(
+              LocaleKeys.loadMoreNews.tr,
+              style: theme.textTheme.bodyLarge,
+            )
           ],
         ),
       ),
     );
   }
 
-  Future<void> _hideNewsPopup(
-      String newsId, String userEmail, String authorEmail, String type) async {
-    await Get.dialog(
-      AlertDialog(
-        backgroundColor: Colors.grey[900],
-        title: Text(
-          '${'delete'.tr} $type',
-          style: const TextStyle(color: Colors.white),
+  // Ações disponíveis para a matéria (definem o pop-up do toque longo)
+  List<_CardAction> _newsActions(NewsModel news) {
+    return [
+      if (controller.canEdit(news))
+        _CardAction(
+          icon: Icons.edit_outlined,
+          label: LocaleKeys.edit.tr,
+          color: Colors.blue.shade600,
+          onTap: () => controller.openEditNews(news),
         ),
-        content: Text(
-          '${'confirm_delete_this'.tr} $type?',
-          style: const TextStyle(color: Colors.white70),
+      if (controller.canDelete(news))
+        _CardAction(
+          icon: Icons.delete_outline_rounded,
+          label: LocaleKeys.delete.tr,
+          color: Colors.red.shade600,
+          onTap: () => _hideNewsPopup(news),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child:
-                Text('cancel'.tr, style: const TextStyle(color: Colors.blue)),
+      if (controller.canReReview(news))
+        _CardAction(
+          icon: Icons.rate_review_outlined,
+          label: LocaleKeys.review.tr,
+          color: Colors.amber.shade700,
+          onTap: () => _showReviewDialog(news),
+        ),
+      if (mode == NewsListMode.rejected)
+        _CardAction(
+          icon: Icons.sticky_note_2_outlined,
+          label: LocaleKeys.observations.tr,
+          color: Colors.orange.shade700,
+          onTap: () => _showObservationDialog(news.rejectedObservation),
+        ),
+    ];
+  }
+
+  // Camada desfocada sobre o banner com os botões de ação
+  Widget _buildBannerActions(List<_CardAction> actions) {
+    void close() => controller.selectedCardIndex.value = null;
+
+    return GestureDetector(
+      key: const ValueKey('banner-actions'),
+      behavior: HitTestBehavior.opaque,
+      onTap: close,
+      child: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+          child: Container(
+            color: Colors.black.withValues(alpha: 0.55),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Colors.white),
+                    onPressed: close,
+                  ),
+                ),
+                Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 20,
+                    runSpacing: 12,
+                    children: actions.map((action) {
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Material(
+                            color: action.color,
+                            shape: const CircleBorder(),
+                            elevation: 4,
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () {
+                                close();
+                                action.onTap();
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: Icon(
+                                  action.icon,
+                                  color: Colors.white,
+                                  size: 24,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            action.label,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ],
+            ),
           ),
-          TextButton(
-            onPressed: () async {
-              Get.back();
-              await controller.hideNews(
-                newsId: newsId,
-                status: NewsStates.deletado,
-                userEmail: userEmail,
-                type: type,
-                creator: authorEmail,
-              );
-            },
-            child: Text('delete'.tr, style: const TextStyle(color: Colors.red)),
-          ),
-        ],
+        ),
       ),
-      barrierDismissible: true,
     );
   }
 
-  Future<void> _showReviewDialog(NewsModel news) async {
-    await Get.dialog(
-      AlertDialog(
-        backgroundColor: Colors.grey[900],
-        title: Text(
-          'news_review'.tr,
-          style: const TextStyle(color: Colors.white),
-        ),
-        content: Text(
-          'choose_action_for_news'.tr,
-          style: const TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          // Botão de voltar adicionado para manter a consistência do fluxo
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text(
-              'cancel'.tr, // Usa o "Cancelar" mapeado nas suas traduções
-              style: TextStyle(color: Colors.grey[400]),
-            ),
-          ),
-          if (news.status != NewsStates.publicado)
-            TextButton(
-              onPressed: () async {
-                Get.back();
-                await _showReasonDialog(news, true);
-              },
-              child: Text(
-                'accept'.tr,
-                style: const TextStyle(color: Colors.green),
-              ),
-            ),
-          TextButton(
-            onPressed: () async {
-              Get.back();
-              await _showReasonDialog(news, false);
-            },
-            child: Text(
-              'reject'.tr,
-              style: const TextStyle(color: Colors.red),
-            ),
-          ),
-        ],
-      ),
-      barrierDismissible: true,
+  Future<void> _hideNewsPopup(NewsModel news) async {
+    // Rascunho é apagado do aparelho (não tem volta); o resto vai para Excluídas
+    final bool isDraft = news.status == NewsStates.rascunho;
+    final bool confirmed = await AppPopups.confirm(
+      title: isDraft
+          ? LocaleKeys.deleteDraftTitle.tr
+          : LocaleKeys.deleteType.trParams({'type': NewsLabels.type(news.type)}),
+      message: isDraft
+          ? LocaleKeys.confirmDeleteDraft.tr
+          : LocaleKeys.confirmDeleteType
+              .trParams({'type': NewsLabels.type(news.type).toLowerCase()}),
+      icon: Icons.delete_outline_rounded,
+      confirmText: LocaleKeys.delete.tr,
+      destructive: true,
     );
+
+    if (!confirmed) return;
+
+    await controller.hideNews(news);
+  }
+
+  Future<void> _showReviewDialog(NewsModel news) async {
+    final bool? accepted = await AppPopups.choose<bool>(
+      title: LocaleKeys.newsReview.tr,
+      message: LocaleKeys.chooseActionForNews.tr,
+      icon: Icons.rate_review_outlined,
+      options: [
+        if (news.status != NewsStates.publicado)
+          PopupOption(
+            value: true,
+            label: LocaleKeys.accept.tr,
+            icon: Icons.check_circle_outline_rounded,
+            color: Colors.green.shade600,
+          ),
+        PopupOption(
+          value: false,
+          label: LocaleKeys.reject.tr,
+          icon: Icons.cancel_outlined,
+          color: Theme.of(Get.context!).colorScheme.error,
+        ),
+      ],
+    );
+
+    if (accepted == null) return;
+    await _showReasonDialog(news, accepted);
   }
 
   Future<void> _showObservationDialog(String? observation) async {
     final text = (observation ?? '').trim();
 
-    await Get.dialog(
-      AlertDialog(
-        backgroundColor: Colors.grey[900],
-        title: Text(
-          'observations'.tr,
-          style: const TextStyle(color: Colors.white),
-        ),
-        content: Text(
-          text.isEmpty ? 'no_observation_available'.tr : text,
-          style: const TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('close'.tr, style: const TextStyle(color: Colors.blue)),
-          ),
-        ],
-      ),
-      barrierDismissible: true,
+    await AppPopups.alert(
+      title: LocaleKeys.observations.tr,
+      message: text.isEmpty ? LocaleKeys.noObservationAvailable.tr : text,
+      icon: Icons.sticky_note_2_outlined,
+      type: PopupType.warning,
+      confirmText: LocaleKeys.close.tr,
     );
   }
 
   Future<void> _showReasonDialog(NewsModel news, bool accepted) async {
-    final TextEditingController _reasonController = TextEditingController();
-
-    await Get.dialog(
-      AlertDialog(
-        backgroundColor: Colors.grey[900],
-        title: Text(
-          accepted ? 'reason_to_accept'.tr : 'reason_to_reject'.tr,
-          style: const TextStyle(color: Colors.white),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'write_reason'.tr,
-              style: const TextStyle(color: Colors.white70),
-            ),
-            const SizedBox(height: 8.0),
-            TextField(
-              controller: _reasonController,
-              maxLines: 4,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'write_reason_here'.tr,
-                hintStyle: const TextStyle(color: Colors.white38),
-                filled: true,
-                fillColor: Colors.grey[850],
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8.0),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text(
-              'cancel'.tr,
-              style: TextStyle(color: Colors.grey[400]),
-            ),
-          ),
-          TextButton(
-            onPressed: () async {
-              final reason = _reasonController.text.trim();
-              Get.back();
-              await controller.reviewNews(
-                newsId: news.id,
-                isApproved: accepted,
-                reason: reason,
-                validator: controller.user.email,
-                creator: news.createdBy,
-                validatorName: controller.user.name ?? '',
-                newsType: news.type,
-              );
-            },
-            child: Text(
-              'send'.tr,
-              style: TextStyle(color: accepted ? Colors.green : Colors.red),
-            ),
-          ),
-        ],
-      ),
-      barrierDismissible: true,
+    final String? reason = await AppPopups.input(
+      title: accepted
+          ? LocaleKeys.reasonToAccept.tr
+          : LocaleKeys.reasonToReject.tr,
+      message: LocaleKeys.writeReason.tr,
+      hint: LocaleKeys.writeReasonHere.tr,
+      icon: accepted
+          ? Icons.check_circle_outline_rounded
+          : Icons.cancel_outlined,
+      type: accepted ? PopupType.success : PopupType.error,
+      confirmText: LocaleKeys.send.tr,
+      maxLines: 4,
     );
+
+    if (reason == null) return;
+
+    await controller.reviewNews(news, accepted, reason);
   }
 
-  // Função para calcular e formatar a data
   String _getFormattedDate(String dataCriacao) {
     try {
       final creationDate = DateTime.parse(dataCriacao);
@@ -541,20 +467,22 @@ class NewsWidgets extends GetView<NewsController> {
       final difference = now.difference(creationDate);
 
       if (difference.inSeconds < 60) {
-        return '${difference.inSeconds} ${'seconds_ago'.tr}';
+        return LocaleKeys.secondsAgo
+            .trParams({'count': '${difference.inSeconds}'});
       } else if (difference.inMinutes < 60) {
-        return '${difference.inMinutes} ${'minutes_ago'.tr}';
+        return LocaleKeys.minutesAgo
+            .trParams({'count': '${difference.inMinutes}'});
       } else if (difference.inHours < 24) {
-        return '${difference.inHours} ${'hours_ago'.tr}';
+        return LocaleKeys.hoursAgo
+            .trParams({'count': '${difference.inHours}'});
       } else {
-        return DateFormat('dd/MM/yyyy').format(creationDate);
+        return AppTranslation.formatDate(creationDate);
       }
     } catch (e) {
       return dataCriacao;
     }
   }
 
-  // Função para construir imagem segura com tratamento de erro
   Widget _buildSafeImage(String base64String, double height) {
     try {
       return Image.memory(
@@ -562,18 +490,16 @@ class NewsWidgets extends GetView<NewsController> {
         fit: BoxFit.cover,
         width: double.infinity,
         height: height,
-        errorBuilder: (context, error, stackTrace) {
-          return Container(
-            width: double.infinity,
-            height: height,
-            color: Colors.grey[800],
-            child: const Icon(
-              Icons.image_not_supported,
-              color: Colors.grey,
-              size: 40,
-            ),
-          );
-        },
+        errorBuilder: (context, error, stackTrace) => Container(
+          width: double.infinity,
+          height: height,
+          color: Colors.grey[800],
+          child: const Icon(
+            Icons.image_not_supported,
+            color: Colors.grey,
+            size: 40,
+          ),
+        ),
       );
     } catch (e) {
       return Container(
@@ -588,4 +514,19 @@ class NewsWidgets extends GetView<NewsController> {
       );
     }
   }
+}
+
+// Uma ação do pop-up do banner da matéria
+class _CardAction {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _CardAction({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
 }
