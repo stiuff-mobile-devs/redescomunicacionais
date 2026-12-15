@@ -197,8 +197,12 @@ Ao mudar um modelo Hive, não reaproveite `@HiveField` removidos e rode o `build
 - **Commits** em português, minúsculos, com prefixo:
   - `feat:` nova funcionalidade · `update:` alterar funcionalidade existente · `fix:` corrigir · `del:` remover
   - Ex.: `feat: feedback visual no botao de publicar`
-- **Branches**: nome curto (até ~20 caracteres), descritivo, sem nome de desenvolvedor nem siglas obscuras. Ex.: `fix-modo-desenvolvedor`.
-  - Fluxo: branch pessoal → `testing` (testes internos) → `develop` (beta) → `main` (produção, só código validado). Apague a branch pessoal após o merge em `testing`.
+- **Branches**: nome curto (até ~20 caracteres) que explique o propósito, sem nome de desenvolvedor nem siglas não usuais (ex. a evitar: `funcEnvioTarefa`). Ex.: `fix-modo-desenvolvedor`.
+  - Fluxo: branch pessoal → `testing` → `develop` → `main`. Só avance para a próxima depois de validar na atual.
+    - `testing`: testes internos; toda alteração nova entra primeiro aqui.
+    - `develop`: integração e versão beta, para usuários selecionados e contribuintes.
+    - `main`: produção; só código testado e aprovado na `develop`.
+  - Apague a branch pessoal depois do merge **e da aprovação** em `testing`.
 - **Release**: antes de publicar nas lojas, siga o [RELEASE.md](RELEASE.md) (o comando `/release` faz as verificações de código e gera o relatório).
 - **Versionamento**: SemVer (`MAIOR.MENOR.PATCH`) no `pubspec.yaml`. Mudança incompatível em modelo Hive, formato de pacote ou API = MAIOR; nova funcionalidade compatível = MENOR; correção = PATCH.
 - Textos voltados ao público (leigo, de todas as idades): linguagem simples e direta, sem jargões técnicos.

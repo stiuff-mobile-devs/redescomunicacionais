@@ -50,6 +50,9 @@ class HomeController extends GetxController {
     } else {
       isAnonymousUser = false;
     }
+    // O menu fixo (aparelho deitado) já foi desenhado como convidado antes de
+    // o Hive responder: avisa para mostrar os dados de quem entrou
+    if (!isClosed) update();
     _loadPackageInfo();
     _checkSavedCity();
 

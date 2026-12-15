@@ -346,6 +346,25 @@ void main() {
     expect(drawer.length, 9);
   });
 
+  testWidgets('menu fixo mostra os dados do login carregados depois da tela',
+      (tester) async {
+    final home = Get.find<HomeController>()
+      ..user = UserModel.empty()
+      ..isAnonymousUser = true;
+    await open(tester, const HomePage(), _tablet);
+    expect(find.text('Pessoa de Teste'), findsNothing);
+
+    home
+      ..user = _user
+      ..isAnonymousUser = false
+      ..update();
+    await tester.pump();
+
+    expect(find.text('Pessoa de Teste'), findsOneWidget);
+    expect(find.text(_user.email!), findsOneWidget);
+    expect(find.text('Sair'), findsOneWidget);
+  });
+
   testWidgets('girar a tela mantém o texto digitado no formulário',
       (tester) async {
     await open(tester, const NewsFormPage(), _tablet);
