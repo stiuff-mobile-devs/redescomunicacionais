@@ -1,10 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     package="com.example.redescomunicacionais">
 
    <!-- Permissões de localização (Obrigatório para o rádio funcionar) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+    <!-- O geolocator traz um serviço em primeiro plano de localização, mas o
+         app só pega a posição uma vez, com o app aberto. Removida para não
+         exigir a declaração de serviço em primeiro plano na Play Store. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"
+        tools:node="remove" />
     
     <!-- Permissão para MSAL -->
     <uses-permission android:name="android.permission.INTERNET" />

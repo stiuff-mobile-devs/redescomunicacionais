@@ -106,17 +106,7 @@ class NearbyService extends GetxService {
       debugPrint('NearbyService: Erro ao pedir ACCESS_LOCAL_NETWORK: $e');
     }
 
-    // No Android 11+, ACCESS_BACKGROUND_LOCATION só pode ser pedido em uma
-    // segunda etapa, após a permissão em primeiro plano ser concedida.
-    if (!await Permission.locationAlways.isGranted) {
-      final bgStatus = await Permission.locationAlways.request();
-      if (!bgStatus.isGranted) {
-        debugPrint(
-          'NearbyService: Localização em segundo plano não concedida (continuando apenas em primeiro plano).',
-        );
-      }
-    }
-
+    // A troca só funciona com o app aberto: não pede localização em segundo plano
     return true;
   }
 
