@@ -14,10 +14,12 @@ import 'package:redescomunicacionais/app/modules/user/data/repository/user_repos
 import 'package:redescomunicacionais/app/modules/utils/components/friendly_exception.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/categories.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/cities_codes.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/collaborator.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_states.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_types.dart';
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
+import 'package:redescomunicacionais/app/modules/utils/user/userRoles.dart';
 import 'package:redescomunicacionais/app/services/image_base64_service.dart';
 
 // Formulário único de matéria: criar (sem argumentos) e editar
@@ -46,12 +48,18 @@ class NewsFormController extends GetxController {
   List<String> get selectedCities => _selectedCities;
   String? get type => _type.value;
 
-  List<String> get selectedCollaborators => _selectedCollaborators;
-  final _selectedCollaborators = <String>[].obs;
+  List<Collaborator> get selectedCollaborators => _selectedCollaborators;
+  final _selectedCollaborators = <Collaborator>[].obs;
 
-  // Nomes sugeridos na lista de colaboradores (nunca nulos nem vazios)
-  final RxList<String> availableEditors = <String>[].obs;
-  List<UserModel> users = [];
+  // Editores e admins de todas as cidades (só quem tem nome)
+  final _editors = <UserModel>[].obs;
+
+  // Sugestões de colaboradores: só os que atuam na cidade escolhida
+  List<Collaborator> get availableEditors => _editors
+      .where((user) => _selectedCities
+          .any((city) => user.operationsCities?.containsValue(city) ?? false))
+      .map((user) => Collaborator(name: user.name!.trim(), email: user.email))
+      .toList();
 
   bool get showCategoryError => _showCategoryError.value;
   bool get showCityError => _showCityError.value;
@@ -92,7 +100,10 @@ class NewsFormController extends GetxController {
       await _loadNewsForEdit(newsId);
     }
 
-    availableEditors.assignAll(await _loadCollaboratorNames());
+    final List<UserModel> editors = await _loadEditors();
+    if (isClosed) return;
+    _editors.assignAll(editors);
+    if (_checkCityAfterLoad) _removeCollaboratorsOutsideCity();
   }
 
   @override
@@ -127,7 +138,8 @@ class NewsFormController extends GetxController {
       _selectedCategories.assignAll(news.categories);
       _selectedCities.assignAll(news.cities);
       _type.value = news.type.isEmpty ? null : news.type;
-      _selectedCollaborators.assignAll(news.collaborators ?? []);
+      _selectedCollaborators
+          .assignAll((news.collaborators ?? []).map(Collaborator.parse));
       _imageController
           .setImage(news.urlImages.isNotEmpty ? news.urlImages.first : null);
     } finally {
@@ -150,47 +162,92 @@ class NewsFormController extends GetxController {
     }
   }
 
-  // Nomes para a lista de colaboradores. Online, busca na nuvem e guarda só os
-  // nomes no aparelho; offline (ou sem permissão), usa a última lista salva.
-  // Sem nada salvo, a lista fica vazia e resta o campo de nome manual.
-  static const String _collaboratorsCacheKey = 'collaborator_names';
+  // Editores e admins para a lista de colaboradores. Online, busca na nuvem e
+  // guarda no aparelho só nome, e-mail, cargo e cidades; offline (ou sem
+  // permissão), usa a última lista salva. Sem nada salvo, a lista fica vazia e
+  // resta o campo de nome manual.
+  static const String _editorsCacheKey = 'collaborators_directory';
+  // Cache antigo, só com nomes (não dá para filtrar por cidade)
+  static const String _oldNamesCacheKey = 'collaborator_names';
 
-  Future<List<String>> _loadCollaboratorNames() async {
+  Future<List<UserModel>> _loadEditors() async {
     final storage = GetStorage();
     try {
-      users = await userRepository.getAllUsersFromFirebase();
-      final names = users
-          .map((user) => user.name?.trim() ?? '')
-          .where((name) => name.isNotEmpty)
-          .toSet()
+      final users = await userRepository.getAllUsersFromFirebase();
+      final editors = users
+          .where((user) =>
+              UserRoles.canSign(user.role) &&
+              (user.name?.trim().isNotEmpty ?? false))
+          .map((user) => UserModel(
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                operationsCities: user.operationsCities,
+              ))
           .toList()
-        ..sort();
-      await storage.write(_collaboratorsCacheKey, names);
-      return names;
+        ..sort((a, b) => a.name!
+            .trim()
+            .toLowerCase()
+            .compareTo(b.name!.trim().toLowerCase()));
+      await storage.write(
+          _editorsCacheKey, editors.map((user) => user.toJson()).toList());
+      await storage.remove(_oldNamesCacheKey);
+      return editors;
     } catch (e) {
       debugPrint('Lista de colaboradores indisponível, usando o cache: $e');
-      final cached = storage.read<List<dynamic>>(_collaboratorsCacheKey);
-      return cached?.whereType<String>().toList() ?? [];
+      final cached = storage.read<List<dynamic>>(_editorsCacheKey) ?? [];
+      return cached
+          .whereType<Map>()
+          .map((item) => UserModel.fromJson(Map<String, dynamic>.from(item)))
+          .where((user) => user.name?.trim().isNotEmpty ?? false)
+          .toList();
     }
   }
 
-  void toggleCollaborator(String name) {
-    if (_selectedCollaborators.contains(name)) {
-      _selectedCollaborators.remove(name);
+  bool isCollaboratorSelected(Collaborator person) =>
+      _selectedCollaborators.any((item) => item.isSamePerson(person));
+
+  void toggleCollaborator(Collaborator person) {
+    if (isCollaboratorSelected(person)) {
+      _selectedCollaborators.removeWhere((item) => item.isSamePerson(person));
     } else {
-      _selectedCollaborators.add(name);
+      _selectedCollaborators.add(person);
     }
   }
 
   void addManualCollaborator(String name) {
-    String trimmedName = name.trim();
-    if (trimmedName.isNotEmpty && !_selectedCollaborators.contains(trimmedName)) {
-      _selectedCollaborators.add(trimmedName);
-    }
+    final person = Collaborator(name: name.trim());
+    if (person.encode().isEmpty || isCollaboratorSelected(person)) return;
+    _selectedCollaborators.add(person);
   }
 
-  void removeCollaborator(String name) {
-    _selectedCollaborators.remove(name);
+  void removeCollaborator(Collaborator person) {
+    _selectedCollaborators.remove(person);
+  }
+
+  // A cidade mudou antes de a lista de editores carregar
+  bool _checkCityAfterLoad = false;
+
+  // Tira os editores que não atuam na cidade escolhida. Nomes digitados à mão
+  // (sem e-mail) ficam. Sem a lista de editores não dá para saber: não mexe.
+  void _removeCollaboratorsOutsideCity() {
+    if (_selectedCities.isEmpty) return;
+    if (_editors.isEmpty) {
+      _checkCityAfterLoad = true;
+      return;
+    }
+    _checkCityAfterLoad = false;
+
+    final List<Collaborator> fromCity = availableEditors;
+    final List<Collaborator> outsiders = _selectedCollaborators
+        .where((item) =>
+            item.email != null && !fromCity.any(item.isSamePerson))
+        .toList();
+    if (outsiders.isEmpty) return;
+
+    _selectedCollaborators.removeWhere(outsiders.contains);
+    AppPopups.info(LocaleKeys.collaboratorsRemovedByCity.trParams(
+        {'names': outsiders.map((item) => item.name).join(', ')}));
   }
 
   void toggleCategory(String category) {
@@ -209,6 +266,7 @@ class NewsFormController extends GetxController {
       _selectedCities
         ..clear()
         ..add(city);
+      _removeCollaboratorsOutsideCity();
     }
     _showCityError.value = false;
   }
@@ -233,7 +291,8 @@ class NewsFormController extends GetxController {
       type: _type.value ?? '',
       urlImages: [image ?? ''],
       videoUrl: _videoUrlController.text.trim(),
-      collaborators: _selectedCollaborators.toList(),
+      collaborators:
+          _selectedCollaborators.map((item) => item.encode()).toList(),
     );
   }
 

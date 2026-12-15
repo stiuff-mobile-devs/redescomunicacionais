@@ -202,7 +202,7 @@ final Map<String, String> ptBrTranslation = {
   LocaleKeys.operationCitiesLabel: 'Cidades de atuação:',
   LocaleKeys.selectCitiesFor: 'Selecione as cidades para:\n@email',
   LocaleKeys.selectAtLeastOneCityForEditor:
-      'Selecione pelo menos uma cidade para o editor.',
+      'Selecione pelo menos uma cidade de atuação.',
   LocaleKeys.confirmChange: 'Confirmar alteração',
   LocaleKeys.changeRoleMessage: 'Alterar papel de @email\nDe: @from\nPara: @to',
 
@@ -265,7 +265,12 @@ final Map<String, String> ptBrTranslation = {
   LocaleKeys.tapToAddCollaborators: 'Toque para adicionar colaboradores...',
   LocaleKeys.addCollaborators: 'Adicionar colaboradores',
   LocaleKeys.typeNameManually: 'Digitar nome manualmente...',
-  LocaleKeys.projectEditors: 'Editores do projeto:',
+  LocaleKeys.cityEditors: 'Editores da cidade:',
+  LocaleKeys.chooseCityToSeeEditors:
+      'Escolha a cidade da matéria para ver os editores.',
+  LocaleKeys.noEditorsInCity: 'Nenhum editor encontrado para esta cidade.',
+  LocaleKeys.collaboratorsRemovedByCity:
+      'Retirados dos colaboradores por não serem da cidade escolhida: @names',
   LocaleKeys.nameNotProvided: 'Nome não informado',
   LocaleKeys.selectCategories: 'Selecione as categorias',
   LocaleKeys.selectAtLeastOneCategory: 'Selecione pelo menos uma categoria.',
@@ -387,6 +392,8 @@ final Map<String, String> ptBrTranslation = {
   LocaleKeys.minutesAgo: '@count minutos atrás',
   LocaleKeys.hoursAgo: '@count horas atrás',
   LocaleKeys.cannotReviewOwnNews: 'Você não pode revisar sua própria matéria.',
+  LocaleKeys.collaboratorCannotApprove:
+      'Você é colaborador desta matéria: pode recusar, mas não aprovar.',
   LocaleKeys.onlyAuthorCanDelete: 'Apenas o autor pode excluir esta matéria.',
   LocaleKeys.typeDeletedSuccess: '@type excluída com sucesso!',
   LocaleKeys.typeDeleteError: 'Não foi possível excluir esta @type no momento.',

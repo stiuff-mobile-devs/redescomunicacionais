@@ -403,12 +403,18 @@ class NewsWidgets extends GetView<NewsController> {
   }
 
   Future<void> _showReviewDialog(NewsModel news) async {
+    // Colaborador só pode rejeitar: a folha explica por que falta "Aceitar"
+    final bool blockedAsCollaborator = news.status != NewsStates.publicado &&
+        controller.isCollaborator(news);
+
     final bool? accepted = await AppPopups.choose<bool>(
       title: LocaleKeys.newsReview.tr,
-      message: LocaleKeys.chooseActionForNews.tr,
+      message: blockedAsCollaborator
+          ? LocaleKeys.collaboratorCannotApprove.tr
+          : LocaleKeys.chooseActionForNews.tr,
       icon: Icons.rate_review_outlined,
       options: [
-        if (news.status != NewsStates.publicado)
+        if (controller.canApprove(news))
           PopupOption(
             value: true,
             label: LocaleKeys.accept.tr,

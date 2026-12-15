@@ -8,6 +8,7 @@ import 'package:redescomunicacionais/app/services/youtube_service.dart';
 import 'package:redescomunicacionais/app/modules/utils/responsive_utils.dart';
 import 'package:redescomunicacionais/app/modules/news/controller/news_controller.dart';
 import 'package:redescomunicacionais/app/modules/news/data/model/news_model.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/collaborator.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_labels.dart';
 import 'package:redescomunicacionais/app/modules/utils/popups/app_popups.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.dart';
@@ -142,8 +143,10 @@ class NewsPage extends GetView<NewsController> {
   Widget _buildInfoCard(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final String reviewer = _news.validatedByName ?? '';
-    final List<String> collaborators =
-        (_news.collaborators ?? []).map((e) => e.toString()).toList();
+    // Só o nome: o e-mail do colaborador não aparece na tela
+    final List<String> collaborators = (_news.collaborators ?? [])
+        .map((item) => Collaborator.parse(item).name)
+        .toList();
 
     return Container(
       decoration: BoxDecoration(

@@ -274,7 +274,7 @@ class AdminPage extends GetView<AdminController> {
                       if (newRole != null && newRole != selectedUserCurrentRole) {
                         // null = cancelou; senão, as cidades escolhidas
                         final Map<String, String>? operationsCities =
-                            await _showRoleChangeDialog(selectedUserEmail, selectedUserCurrentRole, newRole);
+                            await _showRoleChangeDialog(user, newRole);
                         if (operationsCities != null) {
                           if (selectedUserId.isNotEmpty) {
                             try {
@@ -335,6 +335,7 @@ class AdminPage extends GetView<AdminController> {
         message: LocaleKeys.selectCitiesFor.trParams({'email': user.email ?? ''}),
         icon: Icons.edit_location_alt_outlined,
         initialCities: user.operationsCities ?? {},
+        requireCity: true,
       ),
     );
   }
@@ -379,24 +380,25 @@ class AdminPage extends GetView<AdminController> {
   String _getRoleDisplayName(String role) =>
       UserRoles.label(role.toLowerCase());
 
-  // Confirma a troca de papel. Para editor, pede também as cidades.
-  // Retorna as cidades escolhidas (vazio se não for editor) ou null se cancelar.
+  // Confirma a troca de papel. Para editor e admin, pede também as cidades
+  // (já marcadas com as atuais da pessoa).
+  // Retorna as cidades escolhidas (vazio para leitor) ou null se cancelar.
   Future<Map<String, String>?> _showRoleChangeDialog(
-      String email, String currentRole, String newRole) {
-    final bool isEditor = newRole == UserRoles.editor;
+      UserModel user, String newRole) {
+    final bool needsCities = UserRoles.canSign(newRole);
 
     return AppPopups.custom<Map<String, String>>(
       _CitiesSheet(
         title: LocaleKeys.confirmChange.tr,
         message: LocaleKeys.changeRoleMessage.trParams({
-          'email': email,
-          'from': _getRoleDisplayName(currentRole),
+          'email': user.email ?? '',
+          'from': _getRoleDisplayName(user.role ?? UserRoles.user),
           'to': _getRoleDisplayName(newRole),
         }),
         icon: Icons.manage_accounts_outlined,
-        initialCities: const {},
-        showCities: isEditor,
-        requireCity: isEditor,
+        initialCities: needsCities ? user.operationsCities ?? {} : const {},
+        showCities: needsCities,
+        requireCity: needsCities,
       ),
     );
   }

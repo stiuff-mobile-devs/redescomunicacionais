@@ -12,6 +12,7 @@ import 'package:redescomunicacionais/app/modules/news/data/model/news_form_data.
 import 'package:redescomunicacionais/app/modules/news/data/model/news_model.dart';
 import 'package:redescomunicacionais/app/modules/utils/components/friendly_exception.dart';
 import 'package:redescomunicacionais/app/modules/news/data/repository/news_repository.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/collaborator.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_labels.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_list_mode.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_states.dart';
@@ -470,6 +471,10 @@ class NewsController extends GetxController {
       return;
     }
     if (isApproved && news.status == NewsStates.publicado) return;
+    if (isApproved && !canApprove(news)) {
+      AppPopups.warning(LocaleKeys.collaboratorCannotApprove.tr);
+      return;
+    }
 
     try {
       isLoading(true);
@@ -517,6 +522,20 @@ class NewsController extends GetxController {
         news.status == NewsStates.emAnalise;
 
     return isEditorOrAdmin && isNotAuthor && isRevisableStatus;
+  }
+
+  // O usuário da sessão está na lista de colaboradores da matéria?
+  bool isCollaborator(NewsModel news) {
+    final me = Collaborator(name: user.name ?? '', email: user.email);
+    return (news.collaborators ?? [])
+        .any((item) => Collaborator.parse(item).isSamePerson(me));
+  }
+
+  // Colaborador não aprova a matéria em que colabora, mas pode rejeitar
+  bool canApprove(NewsModel news) {
+    return canReReview(news) &&
+        news.status != NewsStates.publicado &&
+        !isCollaborator(news);
   }
 
   bool isAllListsEmpty() {

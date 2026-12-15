@@ -199,7 +199,7 @@ final Map<String, String> enUsTranslation = {
   LocaleKeys.operationCitiesLabel: 'Operating cities:',
   LocaleKeys.selectCitiesFor: 'Select the cities for:\n@email',
   LocaleKeys.selectAtLeastOneCityForEditor:
-      'Select at least one city for the editor.',
+      'Select at least one operating city.',
   LocaleKeys.confirmChange: 'Confirm change',
   LocaleKeys.changeRoleMessage: 'Change role of @email\nFrom: @from\nTo: @to',
 
@@ -261,7 +261,12 @@ final Map<String, String> enUsTranslation = {
   LocaleKeys.tapToAddCollaborators: 'Tap to add collaborators...',
   LocaleKeys.addCollaborators: 'Add collaborators',
   LocaleKeys.typeNameManually: 'Type a name manually...',
-  LocaleKeys.projectEditors: 'Project editors:',
+  LocaleKeys.cityEditors: 'City editors:',
+  LocaleKeys.chooseCityToSeeEditors:
+      'Choose the city of the article to see the editors.',
+  LocaleKeys.noEditorsInCity: 'No editors found for this city.',
+  LocaleKeys.collaboratorsRemovedByCity:
+      'Removed from collaborators because they are not from the chosen city: @names',
   LocaleKeys.nameNotProvided: 'Name not provided',
   LocaleKeys.selectCategories: 'Select the categories',
   LocaleKeys.selectAtLeastOneCategory: 'Select at least one category.',
@@ -382,6 +387,8 @@ final Map<String, String> enUsTranslation = {
   LocaleKeys.minutesAgo: '@count minutes ago',
   LocaleKeys.hoursAgo: '@count hours ago',
   LocaleKeys.cannotReviewOwnNews: 'You cannot review your own article.',
+  LocaleKeys.collaboratorCannotApprove:
+      'You are a collaborator on this article: you can reject it, but not approve it.',
   LocaleKeys.onlyAuthorCanDelete: 'Only the author can delete this article.',
   LocaleKeys.typeDeletedSuccess: '@type deleted successfully!',
   LocaleKeys.typeDeleteError: 'Could not delete this @type right now.',

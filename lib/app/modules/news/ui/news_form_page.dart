@@ -84,14 +84,14 @@ class NewsFormPage extends GetView<NewsFormController> {
         _buildSubtitleField(context, controller),
         const SizedBox(height: 16),
 
-        // === CAMPOS PADRONIZADOS (TIPO COLABORADORES) ===
+        // A cidade vem antes: ela define quais editores podem ser colaboradores
+        _buildCitySelection(context, controller),
+        const SizedBox(height: 16),
+
         _buildCollaboratorsField(context, controller),
         const SizedBox(height: 16),
 
         _buildCategorySelection(context, controller),
-        const SizedBox(height: 16),
-
-        _buildCitySelection(context, controller),
         const SizedBox(height: 16),
 
         _buildTypeSelection(context, controller),
@@ -183,12 +183,12 @@ class NewsFormPage extends GetView<NewsFormController> {
                     return Wrap(
                       spacing: 6,
                       runSpacing: 6,
-                      children: controller.selectedCollaborators.map((name) {
+                      children: controller.selectedCollaborators.map((person) {
                         return Chip(
-                          label: Text(name, style: TextStyle(fontSize: 12, color: colors.onPrimaryContainer)),
+                          label: Text(person.name, style: TextStyle(fontSize: 12, color: colors.onPrimaryContainer)),
                           backgroundColor: colors.primaryContainer,
                           deleteIcon: Icon(Icons.close, size: 16, color: colors.onPrimaryContainer),
-                          onDeleted: () => controller.removeCollaborator(name),
+                          onDeleted: () => controller.removeCollaborator(person),
                           padding: EdgeInsets.zero,
                           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         );
@@ -222,20 +222,32 @@ class NewsFormPage extends GetView<NewsFormController> {
             padding: EdgeInsets.symmetric(vertical: 12.0),
             child: Divider(),
           ),
-          Text(LocaleKeys.projectEditors.tr, style: TextStyle(fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+          Text(LocaleKeys.cityEditors.tr, style: TextStyle(fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
           const SizedBox(height: 8),
-          Obx(() => Column(
-            children: controller.availableEditors.map((editor) {
-              final isSelected = controller.selectedCollaborators.contains(editor);
-              return CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(editor, style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurface)),
-                value: isSelected,
-                activeColor: theme.colorScheme.primary,
-                onChanged: (_) => controller.toggleCollaborator(editor),
+          Obx(() {
+            final bool hasCity = controller.selectedCities.isNotEmpty;
+            final editors = controller.availableEditors;
+            if (editors.isEmpty) {
+              return Text(
+                (hasCity
+                        ? LocaleKeys.noEditorsInCity
+                        : LocaleKeys.chooseCityToSeeEditors)
+                    .tr,
+                style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurfaceVariant),
               );
-            }).toList(),
-          )),
+            }
+            return Column(
+              children: editors.map((editor) {
+                return CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(editor.name, style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurface)),
+                  value: controller.isCollaboratorSelected(editor),
+                  activeColor: theme.colorScheme.primary,
+                  onChanged: (_) => controller.toggleCollaborator(editor),
+                );
+              }).toList(),
+            );
+          }),
         ],
       ),
       actions: (ctx) => [

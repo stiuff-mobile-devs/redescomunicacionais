@@ -38,6 +38,9 @@ class NewsProvider {
   // Funções de manipulação Online (Firebase)
   //-----------------------------------------
 
+  // TODO(functions): uploadNewsPackage ainda não recusa a aprovação feita por um
+  // colaborador da matéria (itens "Nome <email>" em `collaborators`); hoje só o
+  // app restringe (NewsController.canApprove).
   Future<void> _savePackageNewsToFirebase(NewsPackageModel news) async {
     try {
       final payload = news.toJson();

@@ -26,11 +26,13 @@ import 'package:redescomunicacionais/app/modules/user/controller/user_controller
 import 'package:redescomunicacionais/app/modules/user/data/model/user_model.dart';
 import 'package:redescomunicacionais/app/modules/user/ui/user_page.dart';
 import 'package:redescomunicacionais/app/modules/utils/dashboard/menu_drawer.dart';
+import 'package:redescomunicacionais/app/modules/utils/news/collaborator.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_list_mode.dart';
 import 'package:redescomunicacionais/app/modules/utils/news/news_states.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/app_theme.dart';
 import 'package:redescomunicacionais/app/modules/utils/theme/theme_controller.dart';
 import 'package:redescomunicacionais/app/modules/utils/translations/app_translations.dart';
+import 'package:redescomunicacionais/app/modules/utils/translations/locale_keys.dart';
 import 'package:redescomunicacionais/app/modules/utils/user/userRoles.dart';
 import 'package:redescomunicacionais/app/services/image_base64_service.dart';
 
@@ -106,12 +108,17 @@ class _FakeNews extends GetxController with _Fake implements NewsController {
   bool canDelete(NewsModel news) => true;
   @override
   bool canReReview(NewsModel news) => true;
+  bool collaborating = false;
+  @override
+  bool isCollaborator(NewsModel news) => collaborating;
+  @override
+  bool canApprove(NewsModel news) => !collaborating;
   @override
   String getCityImageAsset(String? city) =>
       'assets/images/cidades/default_city.jpg';
   @override
   List<NewsModel> getNewsForMode(NewsListMode mode) =>
-      List.generate(5, _news);
+      List.generate(5, (i) => _news(i)..status = NewsStates.emAnalise);
 }
 
 class _FakeCenter extends GetxController
@@ -171,7 +178,14 @@ class _FakeForm extends GetxController with _Fake implements NewsFormController 
   @override
   final RxList<String> selectedCities = <String>['Macuco'].obs;
   @override
-  final RxList<String> selectedCollaborators = <String>[].obs;
+  final RxList<Collaborator> selectedCollaborators = <Collaborator>[].obs;
+  @override
+  List<Collaborator> get availableEditors => selectedCities.contains('Macuco')
+      ? const [Collaborator(name: 'Ana', email: 'ana@exemplo.com')]
+      : const [];
+  @override
+  bool isCollaboratorSelected(Collaborator person) =>
+      selectedCollaborators.any(person.isSamePerson);
   final RxnString _type = RxnString();
   final RxBool _error = true.obs;
   @override
@@ -383,6 +397,42 @@ void main() {
     await tester.longPress(find.text('Feira').first);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Editar'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final collaborating in [false, true]) {
+    testWidgets(
+        'revisão: ${collaborating ? 'colaborador só recusa' : 'editor aceita ou recusa'}',
+        (tester) async {
+      (Get.find<NewsController>() as _FakeNews).collaborating = collaborating;
+      await open(tester, const HomePage(), _tablet);
+      await tester.longPress(find.text('Feira').first);
+      await tester.pump(const Duration(milliseconds: 300));
+      // Só o ícone é clicável; o texto embaixo dele não
+      await tester.tap(find.descendant(
+          of: find.byKey(const ValueKey('banner-actions')),
+          matching: find.byIcon(Icons.rate_review_outlined)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Recusar'), findsOneWidget);
+      expect(find.text('Aceitar'), collaborating ? findsNothing : findsOneWidget);
+      expect(find.text(LocaleKeys.collaboratorCannotApprove),
+          collaborating ? findsOneWidget : findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('colaboradores: lista os editores da cidade ou pede a cidade',
+      (tester) async {
+    await open(tester, const NewsFormPage(), _tablet);
+    await tester.tap(find.text(LocaleKeys.tapToAddCollaborators));
+    await tester.pumpAndSettle();
+    expect(find.text('Ana'), findsOneWidget);
+
+    Get.find<NewsFormController>().selectedCities.clear();
+    await tester.pump();
+    expect(find.text('Ana'), findsNothing);
+    expect(find.text(LocaleKeys.chooseCityToSeeEditors), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

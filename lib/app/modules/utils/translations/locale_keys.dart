@@ -230,7 +230,7 @@ abstract class LocaleKeys {
   static const operationCitiesLabel = 'Cidades de atuação:';
   static const selectCitiesFor = 'Selecione as cidades para:\n@email';
   static const selectAtLeastOneCityForEditor =
-      'Selecione pelo menos uma cidade para o editor.';
+      'Selecione pelo menos uma cidade de atuação.';
   static const confirmChange = 'Confirmar alteração';
   static const changeRoleMessage =
       'Alterar papel de @email\nDe: @from\nPara: @to';
@@ -300,7 +300,12 @@ abstract class LocaleKeys {
   static const tapToAddCollaborators = 'Toque para adicionar colaboradores...';
   static const addCollaborators = 'Adicionar colaboradores';
   static const typeNameManually = 'Digitar nome manualmente...';
-  static const projectEditors = 'Editores do projeto:';
+  static const cityEditors = 'Editores da cidade:';
+  static const chooseCityToSeeEditors =
+      'Escolha a cidade da matéria para ver os editores.';
+  static const noEditorsInCity = 'Nenhum editor encontrado para esta cidade.';
+  static const collaboratorsRemovedByCity =
+      'Retirados dos colaboradores por não serem da cidade escolhida: @names';
   static const nameNotProvided = 'Nome não informado';
   static const selectCategories = 'Selecione as categorias';
   static const selectAtLeastOneCategory = 'Selecione pelo menos uma categoria.';
@@ -431,6 +436,8 @@ abstract class LocaleKeys {
   static const hoursAgo = '@count horas atrás';
   static const cannotReviewOwnNews =
       'Você não pode revisar sua própria matéria.';
+  static const collaboratorCannotApprove =
+      'Você é colaborador desta matéria: pode recusar, mas não aprovar.';
   static const onlyAuthorCanDelete =
       'Apenas o autor pode excluir esta matéria.';
   static const typeDeletedSuccess = '@type excluída com sucesso!';
